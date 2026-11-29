@@ -81,10 +81,9 @@ class RegisterFilterActivity : AppCompatActivity(), RegisterFilterView {
 
     private fun updateSelectedFeeds(result: ActivityResult) {
         if (result.resultCode != Activity.RESULT_OK) return
-        result.data?.extras?.let {
-            val list = BundleCompat.getParcelableArrayList(it, KEY_SELECTED_FEED, Feed::class.java) ?: arrayListOf()
-            presenter.setSelectedFeedList(list)
-        }
+        val extras = result.data?.extras ?: return
+        val list = BundleCompat.getParcelableArrayList(extras, KEY_SELECTED_FEED, Feed::class.java) ?: arrayListOf()
+        presenter.setSelectedFeedList(list)
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
