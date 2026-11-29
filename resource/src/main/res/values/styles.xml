@@ -3,8 +3,6 @@
     <!-- Application theme. -->
     <style name="AppTheme" parent="Theme.MaterialComponents.DayNight">
         <item name="colorPrimary">@color/primary</item>
-        <!-- Status bar -->
-        <item name="colorPrimaryDark">@color/primary_dark</item>
         <!-- FAB -->
         <item name="colorSecondary">@color/accent</item>
         <item name="colorOnSecondary">@color/color_secondary</item>
