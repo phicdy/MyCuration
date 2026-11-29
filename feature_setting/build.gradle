@@ -1,4 +1,6 @@
 import javax.inject.Inject
+import org.gradle.api.provider.ValueSource
+import org.gradle.api.provider.ValueSourceParameters
 import org.gradle.process.ExecOperations
 
 plugins {
