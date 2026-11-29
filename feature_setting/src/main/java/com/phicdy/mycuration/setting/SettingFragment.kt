@@ -123,8 +123,8 @@ class SettingFragment : PreferenceFragmentCompat(), SettingView, CoroutineScope 
         prefReview = requirePreference(R.string.key_review)
         requirePreference<Preference>(R.string.key_app_version).summary = BuildConfig.APP_VERSION_NAME
         if (BuildConfig.DEBUG) {
-            requirePreference<Preference>(R.string.key_git_short_hash).summary =
-                BuildConfig.GIT_SHORT_HASH
+            requirePreference<Preference>(R.string.key_git_last_commit).summary =
+                BuildConfig.GIT_LAST_COMMIT
         }
     }
 

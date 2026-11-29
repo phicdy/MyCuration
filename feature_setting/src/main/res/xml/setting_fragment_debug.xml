@@ -67,9 +67,9 @@
             android:selectable="false"
             android:title="@string/app_version" />
         <Preference
-            android:key="@string/key_git_short_hash"
+            android:key="@string/key_git_last_commit"
             android:selectable="false"
-            android:title="@string/git_short_hash" />
+            android:title="@string/git_last_commit" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/debug">
