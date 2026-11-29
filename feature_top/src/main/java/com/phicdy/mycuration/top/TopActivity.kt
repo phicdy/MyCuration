@@ -146,7 +146,7 @@ class TopActivity :
 
     private fun initViewPager() {
         navigationView = findViewById(R.id.navigation)
-        navigationView.setOnNavigationItemSelectedListener { item ->
+        navigationView.setOnItemSelectedListener { item ->
             replaceFragmentWith(item.itemId)
             true
         }
@@ -339,7 +339,7 @@ class TopActivity :
             checkReviewRequestActionCreator.run()
         }
         closeSearchView()
-        navigationView.setOnNavigationItemReselectedListener { }
+        navigationView.setOnItemReselectedListener { }
         changeTheme()
     }
 
