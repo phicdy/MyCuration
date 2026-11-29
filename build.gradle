@@ -38,6 +38,9 @@ allprojects {
     }
 }
 
+// Shared with feature_setting, which shows it in the settings screen
+ext.appVersionName = "1.13.0"
+
 subprojects {
     if (name == 'app') {
         apply plugin: 'com.android.application'
@@ -64,7 +67,7 @@ subprojects {
                 targetSdk 36
             }
             if (project.name == 'app') {
-                versionName "1.13.0"
+                versionName rootProject.ext.appVersionName
                 versionCode 63
             }
         }

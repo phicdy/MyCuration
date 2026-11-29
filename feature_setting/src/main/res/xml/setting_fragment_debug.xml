@@ -62,6 +62,14 @@
         <Preference
             android:key="@string/key_license"
             android:title="@string/license_info" />
+        <Preference
+            android:key="@string/key_app_version"
+            android:selectable="false"
+            android:title="@string/app_version" />
+        <Preference
+            android:key="@string/key_git_short_hash"
+            android:selectable="false"
+            android:title="@string/git_short_hash" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/debug">

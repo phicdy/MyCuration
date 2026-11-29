@@ -111,6 +111,8 @@
     <string name="key_add_rss">keyAddRss</string>
     <string name="key_delete_all_articles">keyDeleteAllArticles</string>
     <string name="key_review">keyReview</string>
+    <string name="key_app_version">keyAppVersion</string>
+    <string name="key_git_short_hash">keyGitShortHash</string>
 
     <string name="all_read">全て既読にする</string>
     <string name="no_article">未読の記事がありません</string>
@@ -120,6 +122,8 @@
     <string name="license_info">ライセンス情報</string>
     <string name="other">その他</string>
     <string name="review_on_google_play">Google Playでレビューする</string>
+    <string name="app_version">バージョン</string>
+    <string name="git_short_hash">Gitハッシュ</string>
 
 
     <!-- 記事検索 -->

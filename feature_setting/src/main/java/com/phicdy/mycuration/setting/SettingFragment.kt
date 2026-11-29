@@ -121,6 +121,11 @@ class SettingFragment : PreferenceFragmentCompat(), SettingView, CoroutineScope 
         prefLaunchTab = requirePreference(R.string.key_launch_tab)
         prefLicense = requirePreference(R.string.key_license)
         prefReview = requirePreference(R.string.key_review)
+        requirePreference<Preference>(R.string.key_app_version).summary = BuildConfig.APP_VERSION_NAME
+        if (BuildConfig.DEBUG) {
+            requirePreference<Preference>(R.string.key_git_short_hash).summary =
+                BuildConfig.GIT_SHORT_HASH
+        }
     }
 
     private fun <T : Preference> requirePreference(key: Int): T = findPreference(getString(key))

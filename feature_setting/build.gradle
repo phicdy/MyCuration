@@ -1,11 +1,45 @@
+import javax.inject.Inject
+import org.gradle.process.ExecOperations
+
 plugins {
     id 'com.android.library'
     alias(libs.plugins.google.ksp)
     id 'dagger.hilt.android.plugin'
 }
 
+// Returns "unknown" instead of failing when git or the repository is not available
+abstract class GitShortHashValueSource implements ValueSource<String, ValueSourceParameters.None> {
+    @Inject
+    abstract ExecOperations getExecOperations()
+
+    @Override
+    String obtain() {
+        try {
+            def output = new ByteArrayOutputStream()
+            def result = execOperations.exec { spec ->
+                spec.commandLine('git', 'rev-parse', '--short', 'HEAD')
+                spec.standardOutput = output
+                spec.errorOutput = OutputStream.nullOutputStream()
+                spec.ignoreExitValue = true
+            }
+            def hash = output.toString().trim()
+            return result.exitValue == 0 && hash ? hash : "unknown"
+        } catch (Exception ignored) {
+            return "unknown"
+        }
+    }
+}
+
 android {
+    defaultConfig {
+        buildConfigField "String", "APP_VERSION_NAME", "\"${rootProject.ext.appVersionName}\""
+        buildConfigField "String", "GIT_SHORT_HASH", "\"\""
+    }
     buildTypes {
+        debug {
+            def gitShortHash = providers.of(GitShortHashValueSource) {}.get()
+            buildConfigField "String", "GIT_SHORT_HASH", "\"$gitShortHash\""
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
