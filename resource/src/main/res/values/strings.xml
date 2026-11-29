@@ -123,7 +123,7 @@
     <string name="other">その他</string>
     <string name="review_on_google_play">Google Playでレビューする</string>
     <string name="app_version">バージョン</string>
-    <string name="git_last_commit">Gitコミット</string>
+    <string name="git_last_commit">Git commit</string>
 
 
     <!-- 記事検索 -->
