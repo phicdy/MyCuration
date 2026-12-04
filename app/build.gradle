@@ -75,7 +75,6 @@ android {
     }
 
     buildFeatures {
-        viewBinding true
         buildConfig true
     }
     packaging {
@@ -136,7 +135,7 @@ dependencies {
     implementation libs.appcompat
     implementation libs.work
     implementation libs.material
-    implementation libs.constraintlayout
+    implementation libs.core.splashscreen
     implementation libs.preference
 
     implementation libs.coroutines.core

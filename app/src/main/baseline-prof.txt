@@ -7274,15 +7274,6 @@ HSPLcom/phicdy/mycuration/Hilt_MyApplication;->componentManager()Ldagger/hilt/an
 HSPLcom/phicdy/mycuration/Hilt_MyApplication;->generatedComponent()Ljava/lang/Object;
 HSPLcom/phicdy/mycuration/Hilt_MyApplication;->hiltInternalInject()V
 HSPLcom/phicdy/mycuration/Hilt_MyApplication;->onCreate()V
-HSPLcom/phicdy/mycuration/LaunchActivity$onCreate$1;-><init>(Lcom/phicdy/mycuration/LaunchActivity;)V
-HSPLcom/phicdy/mycuration/LaunchActivity$onCreate$1;->onTransitionChange(Landroidx/constraintlayout/motion/widget/MotionLayout;IIF)V
-HSPLcom/phicdy/mycuration/LaunchActivity$onCreate$1;->onTransitionCompleted(Landroidx/constraintlayout/motion/widget/MotionLayout;I)V
-HSPLcom/phicdy/mycuration/LaunchActivity$onCreate$1;->onTransitionStarted(Landroidx/constraintlayout/motion/widget/MotionLayout;II)V
-HSPLcom/phicdy/mycuration/LaunchActivity;-><clinit>()V
-HSPLcom/phicdy/mycuration/LaunchActivity;-><init>()V
-HSPLcom/phicdy/mycuration/LaunchActivity;->hideSystemUIAndNavigation(Landroid/app/Activity;)V
-HSPLcom/phicdy/mycuration/LaunchActivity;->onCreate(Landroid/os/Bundle;)V
-HSPLcom/phicdy/mycuration/LaunchActivity;->onWindowFocusChanged(Z)V
 HSPLcom/phicdy/mycuration/MyApplication$Companion;-><init>()V
 HSPLcom/phicdy/mycuration/MyApplication$Companion;-><init>(Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 HSPLcom/phicdy/mycuration/MyApplication$Companion;->setUp(Landroid/content/Context;)Lcom/google/firebase/analytics/FirebaseAnalytics;
@@ -7447,11 +7438,6 @@ HSPLcom/phicdy/mycuration/data/repository/RssRepository;-><init>(Lcom/phicdy/myc
 HSPLcom/phicdy/mycuration/data/repository/RssRepository;->access$getDatabase$p(Lcom/phicdy/mycuration/data/repository/RssRepository;)Lcom/phicdy/mycuration/repository/Database;
 HSPLcom/phicdy/mycuration/data/repository/RssRepository;->getAllFeeds(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 HSPLcom/phicdy/mycuration/data/repository/RssRepository;->getNumOfRss()J
-HSPLcom/phicdy/mycuration/databinding/ActivityLaunchBinding;-><init>(Landroidx/constraintlayout/motion/widget/MotionLayout;Landroid/widget/ImageView;Landroidx/constraintlayout/motion/widget/MotionLayout;)V
-HSPLcom/phicdy/mycuration/databinding/ActivityLaunchBinding;->bind(Landroid/view/View;)Lcom/phicdy/mycuration/databinding/ActivityLaunchBinding;
-HSPLcom/phicdy/mycuration/databinding/ActivityLaunchBinding;->getRoot()Landroidx/constraintlayout/motion/widget/MotionLayout;
-HSPLcom/phicdy/mycuration/databinding/ActivityLaunchBinding;->inflate(Landroid/view/LayoutInflater;)Lcom/phicdy/mycuration/databinding/ActivityLaunchBinding;
-HSPLcom/phicdy/mycuration/databinding/ActivityLaunchBinding;->inflate(Landroid/view/LayoutInflater;Landroid/view/ViewGroup;Z)Lcom/phicdy/mycuration/databinding/ActivityLaunchBinding;
 HSPLcom/phicdy/mycuration/di/ApplicationModule;-><clinit>()V
 HSPLcom/phicdy/mycuration/di/ApplicationModule;-><init>()V
 HSPLcom/phicdy/mycuration/di/ApplicationModule;->provideAdProvider()Lcom/phicdy/mycuration/advertisement/AdProvider;
@@ -10834,8 +10820,6 @@ Lcom/phicdy/mycuration/DaggerMyApplication_HiltComponents_SingletonC;
 Lcom/phicdy/mycuration/DefaultWorkerFactory;
 Lcom/phicdy/mycuration/Hilt_MyApplication$1;
 Lcom/phicdy/mycuration/Hilt_MyApplication;
-Lcom/phicdy/mycuration/LaunchActivity$onCreate$1;
-Lcom/phicdy/mycuration/LaunchActivity;
 Lcom/phicdy/mycuration/MyApplication$Companion;
 Lcom/phicdy/mycuration/MyApplication;
 Lcom/phicdy/mycuration/MyApplication_GeneratedInjector;
@@ -10940,7 +10924,6 @@ Lcom/phicdy/mycuration/data/repository/FilterRepository;
 Lcom/phicdy/mycuration/data/repository/RssRepository$getAllFeeds$2$1;
 Lcom/phicdy/mycuration/data/repository/RssRepository$getAllFeeds$2;
 Lcom/phicdy/mycuration/data/repository/RssRepository;
-Lcom/phicdy/mycuration/databinding/ActivityLaunchBinding;
 Lcom/phicdy/mycuration/di/ApplicationModule;
 Lcom/phicdy/mycuration/di/ApplicationModule_ProvideAdProviderFactory;
 Lcom/phicdy/mycuration/di/ApplicationModule_ProvideApplicationCoroutineScopeFactory;
