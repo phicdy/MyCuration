@@ -47,4 +47,8 @@ dependencies {
     ksp libs.dagger.hilt.compiler
 
     implementation libs.materialshowcaseview
+
+    implementation libs.play.review
+    implementation libs.play.review.ktx
+    implementation libs.timber
 }

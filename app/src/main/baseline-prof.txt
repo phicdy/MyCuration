@@ -7192,8 +7192,6 @@ HSPLcom/phicdy/mycuration/DaggerMyApplication_HiltComponents_SingletonC$Activity
 HSPLcom/phicdy/mycuration/DaggerMyApplication_HiltComponents_SingletonC$ActivityCImpl$SwitchingProvider;-><init>(Lcom/phicdy/mycuration/DaggerMyApplication_HiltComponents_SingletonC$SingletonCImpl;Lcom/phicdy/mycuration/DaggerMyApplication_HiltComponents_SingletonC$ActivityRetainedCImpl;Lcom/phicdy/mycuration/DaggerMyApplication_HiltComponents_SingletonC$ActivityCImpl;I)V
 HSPLcom/phicdy/mycuration/DaggerMyApplication_HiltComponents_SingletonC$ActivityCImpl;-><init>(Lcom/phicdy/mycuration/DaggerMyApplication_HiltComponents_SingletonC$SingletonCImpl;Lcom/phicdy/mycuration/DaggerMyApplication_HiltComponents_SingletonC$ActivityRetainedCImpl;Landroid/app/Activity;)V
 HSPLcom/phicdy/mycuration/DaggerMyApplication_HiltComponents_SingletonC$ActivityCImpl;-><init>(Lcom/phicdy/mycuration/DaggerMyApplication_HiltComponents_SingletonC$SingletonCImpl;Lcom/phicdy/mycuration/DaggerMyApplication_HiltComponents_SingletonC$ActivityRetainedCImpl;Landroid/app/Activity;Lcom/phicdy/mycuration/DaggerMyApplication_HiltComponents_SingletonC$ActivityCImpl-IA;)V
-HSPLcom/phicdy/mycuration/DaggerMyApplication_HiltComponents_SingletonC$ActivityCImpl;->checkReviewRequestActionCreator()Lcom/phicdy/mycuration/top/CheckReviewRequestActionCreator;
-HSPLcom/phicdy/mycuration/DaggerMyApplication_HiltComponents_SingletonC$ActivityCImpl;->closeRateDialogActionCreator()Lcom/phicdy/mycuration/top/CloseRateDialogActionCreator;
 HSPLcom/phicdy/mycuration/DaggerMyApplication_HiltComponents_SingletonC$ActivityCImpl;->fragmentComponentBuilder()Ldagger/hilt/android/internal/builders/FragmentComponentBuilder;
 HSPLcom/phicdy/mycuration/DaggerMyApplication_HiltComponents_SingletonC$ActivityCImpl;->getHiltInternalFactoryFactory()Ldagger/hilt/android/internal/lifecycle/DefaultViewModelFactories$InternalFactoryFactory;
 HSPLcom/phicdy/mycuration/DaggerMyApplication_HiltComponents_SingletonC$ActivityCImpl;->getViewModelKeys()Ljava/util/Set;
@@ -7413,7 +7411,6 @@ HSPLcom/phicdy/mycuration/data/preference/PreferenceHelper;->getAutoUpdateInterv
 HSPLcom/phicdy/mycuration/data/preference/PreferenceHelper;->getLaunchTab()I
 HSPLcom/phicdy/mycuration/data/preference/PreferenceHelper;->getReviewCount()I
 HSPLcom/phicdy/mycuration/data/preference/PreferenceHelper;->getTheme()I
-HSPLcom/phicdy/mycuration/data/preference/PreferenceHelper;->isReviewed()Z
 HSPLcom/phicdy/mycuration/data/preference/PreferenceHelper;->put(Landroid/content/SharedPreferences;Ljava/lang/String;I)V
 HSPLcom/phicdy/mycuration/data/preference/PreferenceHelper;->setUp(Landroid/content/Context;)V
 HSPLcom/phicdy/mycuration/data/repository/ArticleRepository;-><clinit>()V
@@ -7532,12 +7529,6 @@ HSPLcom/phicdy/mycuration/rss/IconFetchWorker;->access$getRssRepository$p(Lcom/p
 HSPLcom/phicdy/mycuration/rss/IconFetchWorker;->doWork(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 HSPLcom/phicdy/mycuration/rss/RSSListStateStore_HiltModules$KeyModule;->provide()Ljava/lang/String;
 HSPLcom/phicdy/mycuration/rss/RSSListStateStore_HiltModules_KeyModule_ProvideFactory;->provide()Ljava/lang/String;
-HSPLcom/phicdy/mycuration/top/CheckReviewRequestActionCreator$run$1;-><init>(Lcom/phicdy/mycuration/top/CheckReviewRequestActionCreator;Lkotlin/coroutines/Continuation;)V
-HSPLcom/phicdy/mycuration/top/CheckReviewRequestActionCreator;-><clinit>()V
-HSPLcom/phicdy/mycuration/top/CheckReviewRequestActionCreator;-><init>(Lcom/phicdy/mycuration/data/preference/PreferenceHelper;Lcom/phicdy/mycuration/core/Dispatcher;)V
-HSPLcom/phicdy/mycuration/top/CheckReviewRequestActionCreator;->run(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-HSPLcom/phicdy/mycuration/top/CloseRateDialogActionCreator;-><clinit>()V
-HSPLcom/phicdy/mycuration/top/CloseRateDialogActionCreator;-><init>(Lcom/phicdy/mycuration/core/Dispatcher;)V
 HSPLcom/phicdy/mycuration/top/Hilt_TopActivity$1;-><init>(Lcom/phicdy/mycuration/top/Hilt_TopActivity;)V
 HSPLcom/phicdy/mycuration/top/Hilt_TopActivity$1;->onContextAvailable(Landroid/content/Context;)V
 HSPLcom/phicdy/mycuration/top/Hilt_TopActivity;-><init>()V
@@ -7594,7 +7585,6 @@ HSPLcom/phicdy/mycuration/top/TopActivity;-><clinit>()V
 HSPLcom/phicdy/mycuration/top/TopActivity;-><init>()V
 HSPLcom/phicdy/mycuration/top/TopActivity;->changeTab(I)V
 HSPLcom/phicdy/mycuration/top/TopActivity;->closeSearchView()V
-HSPLcom/phicdy/mycuration/top/TopActivity;->getCheckReviewRequestActionCreator()Lcom/phicdy/mycuration/top/CheckReviewRequestActionCreator;
 HSPLcom/phicdy/mycuration/top/TopActivity;->getHelper()Lcom/phicdy/mycuration/data/preference/PreferenceHelper;
 HSPLcom/phicdy/mycuration/top/TopActivity;->getInitializeTopActionCreator()Lcom/phicdy/mycuration/top/InitializeTopActionCreator;
 HSPLcom/phicdy/mycuration/top/TopActivity;->getTopStateStore()Lcom/phicdy/mycuration/top/TopStateStore;
@@ -7608,8 +7598,6 @@ HSPLcom/phicdy/mycuration/top/TopActivity;->onCreateOptionsMenu(Landroid/view/Me
 HSPLcom/phicdy/mycuration/top/TopActivity;->onResume()V
 HSPLcom/phicdy/mycuration/top/TopActivity;->replaceFragmentWith(I)V
 HSPLcom/phicdy/mycuration/top/TopActivity;->setAlarmManager()V
-HSPLcom/phicdy/mycuration/top/TopActivity_MembersInjector;->injectCheckReviewRequestActionCreator(Lcom/phicdy/mycuration/top/TopActivity;Lcom/phicdy/mycuration/top/CheckReviewRequestActionCreator;)V
-HSPLcom/phicdy/mycuration/top/TopActivity_MembersInjector;->injectCloseRateDialogActionCreator(Lcom/phicdy/mycuration/top/TopActivity;Lcom/phicdy/mycuration/top/CloseRateDialogActionCreator;)V
 HSPLcom/phicdy/mycuration/top/TopActivity_MembersInjector;->injectHelper(Lcom/phicdy/mycuration/top/TopActivity;Lcom/phicdy/mycuration/data/preference/PreferenceHelper;)V
 HSPLcom/phicdy/mycuration/top/TopActivity_MembersInjector;->injectInitializeTopActionCreator(Lcom/phicdy/mycuration/top/TopActivity;Lcom/phicdy/mycuration/top/InitializeTopActionCreator;)V
 HSPLcom/phicdy/mycuration/top/TopStateStore;-><clinit>()V
@@ -10988,9 +10976,6 @@ Lcom/phicdy/mycuration/rss/RSSListStateStore_HiltModules_KeyModule_ProvideFactor
 Lcom/phicdy/mycuration/rss/RssListFragment_GeneratedInjector;
 Lcom/phicdy/mycuration/setting/SettingActivity_GeneratedInjector;
 Lcom/phicdy/mycuration/setting/SettingFragment_GeneratedInjector;
-Lcom/phicdy/mycuration/top/CheckReviewRequestActionCreator$run$1;
-Lcom/phicdy/mycuration/top/CheckReviewRequestActionCreator;
-Lcom/phicdy/mycuration/top/CloseRateDialogActionCreator;
 Lcom/phicdy/mycuration/top/Hilt_TopActivity$1;
 Lcom/phicdy/mycuration/top/Hilt_TopActivity;
 Lcom/phicdy/mycuration/top/InitializeTopAction;
