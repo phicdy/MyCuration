@@ -11,6 +11,7 @@ import com.phicdy.mycuration.data.repository.RssRepository
 import com.phicdy.mycuration.domain.rss.RssParser
 import com.phicdy.mycuration.domain.task.NetworkTaskManager
 import com.phicdy.mycuration.repository.Database
+import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.driver.android.AndroidSqliteDriver
 import dagger.Module
 import dagger.Provides
@@ -26,15 +27,17 @@ object RepositoryModule {
 
     @Singleton
     @Provides
-    fun provideDatabase(
+    fun provideSqlDriver(
         @ApplicationContext context: Context,
-    ): Database = Database(
-        AndroidSqliteDriver(
-            schema = Database.Schema,
-            context = context,
-            name = "rss_manage"
-        )
+    ): SqlDriver = AndroidSqliteDriver(
+        schema = Database.Schema,
+        context = context,
+        name = "rss_manage"
     )
+
+    @Singleton
+    @Provides
+    fun provideDatabase(sqlDriver: SqlDriver): Database = Database(sqlDriver)
 
     @Singleton
     @Provides
@@ -61,8 +64,10 @@ object RepositoryModule {
     @Provides
     fun provideAdditionalSettingApi(
         rssRepository: RssRepository,
-        articleRepository: ArticleRepository
-    ): AdditionalSettingApi = AdditionalSettingRepository(rssRepository, articleRepository)
+        articleRepository: ArticleRepository,
+        sqlDriver: SqlDriver
+    ): AdditionalSettingApi =
+        AdditionalSettingRepository(rssRepository, articleRepository, sqlDriver)
 
     @Singleton
     @Provides

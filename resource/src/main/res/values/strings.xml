@@ -94,6 +94,7 @@
     <string name="export_db">データベースのエクスポート</string>
     <string name="export_db_succeed">データベースのエクスポートに成功</string>
     <string name="export_db_fail">データベースのエクスポートに失敗</string>
+    <string name="import_db_fail">データベースのインポートに失敗</string>
     <string name="add_test_rss">テストRSS挿入</string>
     <string name="delete_all_articles">記事全削除</string>
     <string name="key_update_interval">keyUpdateInterval</string>
