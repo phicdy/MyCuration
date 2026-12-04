@@ -21,17 +21,6 @@
             tools:targetApi="q" />
 
         <activity
-            android:name=".LaunchActivity"
-            android:exported="true"
-            android:noHistory="true"
-            android:theme="@style/AppTheme.NoActionBar">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-        <activity
             android:name=".articlelist.ArticlesListActivity"
             android:configChanges="orientation|keyboardHidden|screenSize"
             android:label="@string/app_name"
@@ -100,7 +89,18 @@
         <activity
             android:name=".top.TopActivity"
             android:label="@string/app_name"
-            android:theme="@style/AppTheme.NoActionBar" />
+            android:theme="@style/Theme.App.Starting" />
+        <!-- Keeps the old launcher component name so pinned home screen icons keep working -->
+        <activity-alias
+            android:name=".LaunchActivity"
+            android:exported="true"
+            android:targetActivity=".top.TopActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
         <activity
             android:name=".feature.addcuration.AddCurationActivity"
             android:windowSoftInputMode="adjustResize" />
