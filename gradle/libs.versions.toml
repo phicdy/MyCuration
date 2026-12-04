@@ -16,6 +16,7 @@ recyclerview = "1.4.0"
 constraintlayout = "2.2.2"
 material = "1.14.0"
 retrofit = "3.0.0"
+okhttp = "5.5.1"
 firebase_bom = "35.2.0"
 jacoco = "0.8.16"
 glide = "5.0.10"
@@ -85,6 +86,7 @@ flipper-noop = { module = "com.facebook.flipper:flipper-noop", version.ref = "fl
 soloader = { module = "com.facebook.soloader:soloader", version = "0.13.0" }
 
 retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit" }
+okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
 
 dagger-hilt = { module = "com.google.dagger:hilt-android", version.ref = "dagger_hilt" }
 dagger-hilt-compiler = { module = "com.google.dagger:hilt-android-compiler", version.ref = "dagger_hilt" }
@@ -114,8 +116,8 @@ espresso = { module = "androidx.test.espresso:espresso-core", version = "3.7.0" 
 uiautomator = { module = "androidx.test.uiautomator:uiautomator", version = "2.4.1" }
 macrobenchmark = { module = "androidx.benchmark:benchmark-macro-junit4", version = "1.5.0" }
 spoon = { module = "com.squareup.spoon:spoon-client", version = "1.7.1" }
-# Keep in sync with the OkHttp version that Retrofit depends on
-mockwebserver = { module = "com.squareup.okhttp3:mockwebserver", version = "4.12.1" }
+# Shares the OkHttp version so that MockWebServer matches the OkHttp in the app
+mockwebserver = { module = "com.squareup.okhttp3:mockwebserver3-junit4", version.ref = "okhttp" }
 assertj = { module = "org.assertj:assertj-core", version = "3.27.7" }
 profileinstaller = { module = "androidx.profileinstaller:profileinstaller", version = "1.4.1" }
 screenshot-validation-api = { module = "com.android.tools.screenshot:screenshot-validation-api", version.ref = "screenshot" }
