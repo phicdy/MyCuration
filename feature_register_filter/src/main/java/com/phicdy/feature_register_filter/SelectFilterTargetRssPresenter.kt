@@ -8,6 +8,7 @@ class SelectFilterTargetRssPresenter @Inject constructor(private val view: Selec
     fun optionItemSelected(item: MenuItem) {
         when (item.itemId) {
             R.id.done_select_target_rss -> view.finishSelect()
+            R.id.toggle_select_all_target_rss -> view.toggleAllSelection()
         }
     }
 }

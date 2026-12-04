@@ -24,7 +24,8 @@ import kotlin.coroutines.CoroutineContext
 @AndroidEntryPoint
 class SelectFilterTargetRssFragment : Fragment(), CoroutineScope {
 
-    private var selectedList = mutableListOf<Feed>()
+    private var selection = FeedSelection(emptyList())
+    private var feeds = emptyList<Feed>()
     private lateinit var recyclerView: RecyclerView
 
     @Inject
@@ -46,10 +47,12 @@ class SelectFilterTargetRssFragment : Fragment(), CoroutineScope {
         super.onActivityCreated(savedInstanceState)
         activity?.let {
             launch {
-                val adapter = TargetRssListAdapter(rssRepository.getAllFeeds())
+                feeds = rssRepository.getAllFeeds()
+                val adapter = TargetRssListAdapter(feeds)
                 recyclerView = it.findViewById(R.id.rv_fiter_target) as RecyclerView
                 recyclerView.adapter = adapter
                 recyclerView.layoutManager = LinearLayoutManager(activity)
+                it.invalidateOptionsMenu()
             }
         }
     }
@@ -59,12 +62,18 @@ class SelectFilterTargetRssFragment : Fragment(), CoroutineScope {
         super.onDestroy()
     }
 
-    fun list(): List<Feed> {
-        return selectedList
+    fun list(): List<Feed> = selection.toList()
+
+    fun updateSelected(selectedList: List<Feed>) {
+        selection = FeedSelection(selectedList)
     }
 
-    fun updateSelected(selectedList: MutableList<Feed>) {
-        this.selectedList = selectedList
+    fun isAllSelected(): Boolean = selection.isAllSelected(feeds)
+
+    fun toggleAllSelection() {
+        if (feeds.isEmpty()) return
+        selection.toggleAll(feeds)
+        recyclerView.adapter?.notifyItemRangeChanged(0, feeds.size)
     }
 
     private inner class TargetRssListAdapter(private val feeds: List<Feed>) :
@@ -95,16 +104,7 @@ class SelectFilterTargetRssFragment : Fragment(), CoroutineScope {
                         .into(holder.ivIcon)
                 }
 
-                var isChecked = false
-                if (selectedList.size > 0) {
-                    for (selectedFeed in selectedList) {
-                        if (feed.id == selectedFeed.id) {
-                            isChecked = true
-                            break
-                        }
-                    }
-                }
-                holder.cbSelect.isChecked = isChecked
+                holder.cbSelect.isChecked = selection.isSelected(feed)
                 holder.cbSelect.setOnClickListener { v ->
                     val checkBox = v as CheckBox
                     if (checkBox.isChecked) {
@@ -127,31 +127,13 @@ class SelectFilterTargetRssFragment : Fragment(), CoroutineScope {
         }
 
         private fun uncheckFeed(position: Int) {
-            val selected = feeds[position]
-            val iterator = selectedList.iterator()
-            while (iterator.hasNext()) {
-                val feed = iterator.next()
-                if (selected.id == feed.id) {
-                    iterator.remove()
-                    break
-                }
-            }
+            selection.deselect(feeds[position])
+            activity?.invalidateOptionsMenu()
         }
 
         private fun checkFeed(position: Int) {
-            val selected = feeds[position]
-            val iterator = selectedList.iterator()
-            var isExist = false
-            while (iterator.hasNext()) {
-                val feed = iterator.next()
-                if (selected.id == feed.id) {
-                    isExist = true
-                    break
-                }
-            }
-            if (!isExist) {
-                selectedList.add(selected)
-            }
+            selection.select(feeds[position])
+            activity?.invalidateOptionsMenu()
         }
 
         private inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
