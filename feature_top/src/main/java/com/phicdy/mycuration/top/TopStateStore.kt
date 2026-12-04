@@ -14,10 +14,6 @@ class TopStateStore @Inject constructor(
         when (action) {
             is InitializeTopAction -> _state.value =
                 state.value?.copy(numOfRss = action.value.numOfRss)
-            is ShowRateDialogAction -> _state.value =
-                state.value?.copy(showRateDialog = true)
-            is CloseRateDialogAction -> _state.value =
-                state.value?.copy(showRateDialog = false)
         }
     }
 }
