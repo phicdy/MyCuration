@@ -42,7 +42,10 @@ class NetworkTaskManager(
             val inputStream = response.body.byteStream()
             val articles = parser.parseArticlesFromRss(inputStream)
             val storedUrlList = articleRepository.getStoredUrlListIn(articles)
-            val newArticleList = articles.toNewArticles(storedUrlList, feed.id)
+            val newArticleList = articles.filter { it.url !in storedUrlList }
+                // The same URL can appear more than once in one feed
+                .distinctBy { it.url }
+                .map { it.copy(feedId = feed.id) }
             if (newArticleList.isEmpty()) {
                 val size = articleRepository.getUnreadArticleCount(feed.id)
                 rssRepository.updateUnreadArticleCount(feed.id, size)
