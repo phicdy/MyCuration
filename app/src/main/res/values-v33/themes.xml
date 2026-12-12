@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!--
+    Android 13+ shows the splash screen without the icon when the app is not launched from the
+    launcher, e.g. from recents after the app was killed. Always show the icon.
+    -->
+    <style name="Theme.App.Starting" parent="Base.Theme.App.Starting">
+        <item name="android:windowSplashScreenBehavior">icon_preferred</item>
+    </style>
+</resources>
