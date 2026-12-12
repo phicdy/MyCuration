@@ -10,6 +10,8 @@
         <item name="android:textColor">@color/text_primary</item>
         <!-- Context Menu -->
         <item name="android:dropDownListViewStyle">@style/AppTheme.DropDownList</item>
+        <!-- Same color as the list above, so that the padding of popup menus matches it -->
+        <item name="popupMenuBackground">@drawable/background_popup_menu</item>
         <item name="textInputStyle">@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox
         </item>
         <item name="appBarLayoutStyle">@style/AppTheme.AppBarLayout</item>

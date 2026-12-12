@@ -49,12 +49,18 @@ class SelectFilterTargetRssActivity : AppCompatActivity(), SelectTargetRssView {
         super.onAttachFragment(fragment)
         val rssFragment = fragment as? SelectFilterTargetRssFragment // maybe Glide's fragment
         val selectedList = intent.getParcelableArrayListExtra<Feed>(TARGET_RSS) ?: throw IllegalArgumentException("RSS is not selected")
-        rssFragment?.updateSelected(selectedList.toMutableList())
+        rssFragment?.updateSelected(selectedList)
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.menu_select_filter_rss, menu)
         return super.onCreateOptionsMenu(menu)
+    }
+
+    override fun onPrepareOptionsMenu(menu: Menu): Boolean {
+        val titleRes = if (targetRssFragment().isAllSelected()) R.string.deselect_all else R.string.select_all
+        menu.findItem(R.id.toggle_select_all_target_rss)?.setTitle(titleRes)
+        return super.onPrepareOptionsMenu(menu)
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
@@ -71,18 +77,24 @@ class SelectFilterTargetRssActivity : AppCompatActivity(), SelectTargetRssView {
         changeTheme()
     }
 
+    override fun toggleAllSelection() {
+        targetRssFragment().toggleAllSelection()
+        invalidateOptionsMenu()
+    }
+
     override fun finishSelect() {
         val data = Intent()
         val bundle = Bundle()
-        val manager = supportFragmentManager
-        val fragment = manager.findFragmentById(R.id.f_select_target) as SelectFilterTargetRssFragment
         val rssList = arrayListOf<Feed>()
-        fragment.list().forEach { rssList.add(it) }
+        targetRssFragment().list().forEach { rssList.add(it) }
         bundle.putParcelableArrayList(RegisterFilterActivity.KEY_SELECTED_FEED, rssList)
         data.putExtras(bundle)
         setResult(RESULT_OK, data)
         finish()
     }
+
+    private fun targetRssFragment(): SelectFilterTargetRssFragment =
+        supportFragmentManager.findFragmentById(R.id.f_select_target) as SelectFilterTargetRssFragment
 
     @Module
     @InstallIn(ActivityComponent::class)
