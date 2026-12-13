@@ -29,7 +29,13 @@ jobs:
       - name: Unit Test
         env:
           TZ: Asia/Tokyo
-        run: ./gradlew testDebugUnitTest
+        run: set -o pipefail; ./gradlew testDebugUnitTest --continue 2>&1 | tee $RUNNER_TEMP/gradle.log
+      - name: Diagnose
+        if: failure()
+        run: |
+          msg=$(grep -E "^e: |error:|What went wrong|Caused by|Exception|FAILED|Could not|incompatible|> " "$RUNNER_TEMP/gradle.log" | grep -v "^> Task" | head -80 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          echo "::error title=diag::$msg"
+          tail -60 "$RUNNER_TEMP/gradle.log" >> "$GITHUB_STEP_SUMMARY"
       - name: Create jacoco report
         run: ./gradlew jacocoTestReport
       - uses: codecov/codecov-action@v7
@@ -63,7 +69,13 @@ jobs:
           GOOGLE_SERVICE: ${{ secrets.GOOGLE_SERVICE}}
         run: echo $GOOGLE_SERVICE | base64 --decode > ./app/google-services.json
       - name: Lint
-        run: ./gradlew lintDebug
+        run: set -o pipefail; ./gradlew lintDebug 2>&1 | tee $RUNNER_TEMP/gradle.log
+      - name: Diagnose
+        if: failure()
+        run: |
+          msg=$(grep -E "^e: |error:|What went wrong|Caused by|Exception|FAILED|Could not|incompatible|> " "$RUNNER_TEMP/gradle.log" | grep -v "^> Task" | head -80 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          echo "::error title=diag::$msg"
+          tail -60 "$RUNNER_TEMP/gradle.log" >> "$GITHUB_STEP_SUMMARY"
 
   screenshot_test:
     runs-on: ubuntu-latest
