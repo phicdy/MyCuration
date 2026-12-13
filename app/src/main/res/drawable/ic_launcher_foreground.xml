@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Three squares -->
+    <path
+        android:pathData="M37,37h8v8h-8z M50,37h8v8h-8z M63,37h8v8h-8z"
+        android:strokeWidth="1"
+        android:strokeColor="#FFFFFF" />
+    <!-- Downward triangle -->
+    <path
+        android:pathData="M37,51L71,51L54,72Z"
+        android:strokeWidth="1"
+        android:strokeColor="#FFFFFF" />
+</vector>
