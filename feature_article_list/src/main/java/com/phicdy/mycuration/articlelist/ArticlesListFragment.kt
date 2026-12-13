@@ -11,6 +11,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.browser.customtabs.CustomTabsIntent
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.LaunchedEffect
@@ -19,8 +20,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -221,16 +225,19 @@ class ArticlesListFragment : Fragment() {
                     }
                 }
                 MyCurationTheme {
-                    ArticleListScreen(
-                        uiState = uiState,
-                        listState = state,
-                        adProvider = adProvider,
-                        onItemClick = ::readAndOpenArticle,
-                        onItemLongClick = ::shareArticleUrl,
-                        onFavoriteClick = ::toggleFavorite,
-                        onSwipe = ::applySwipeAction,
-                        selectedArticleId = selectedArticleId,
-                    )
+                    // Pass the list scroll to the host, which hides its top app bar on scroll
+                    Box(modifier = Modifier.nestedScroll(rememberNestedScrollInteropConnection())) {
+                        ArticleListScreen(
+                            uiState = uiState,
+                            listState = state,
+                            adProvider = adProvider,
+                            onItemClick = ::readAndOpenArticle,
+                            onItemLongClick = ::shareArticleUrl,
+                            onFavoriteClick = ::toggleFavorite,
+                            onSwipe = ::applySwipeAction,
+                            selectedArticleId = selectedArticleId,
+                        )
+                    }
                 }
             }
         }

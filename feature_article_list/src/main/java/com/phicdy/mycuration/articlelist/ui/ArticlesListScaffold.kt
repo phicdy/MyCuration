@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -46,6 +47,9 @@ import com.phicdy.mycuration.articlelist.R
 /**
  * Screen frame of ArticlesListActivity: top app bar with the "All read" and search actions,
  * the FAB that scrolls down and marks articles as read, and a snackbar host.
+ *
+ * The top app bar hides while the content is scrolled down and comes back when it is scrolled
+ * up, except while searching.
  */
 @Composable
 internal fun ArticlesListScaffold(
@@ -57,19 +61,30 @@ internal fun ArticlesListScaffold(
     onFabClick: () -> Unit,
     modifier: Modifier = Modifier,
     searchState: ArticlesListSearchState = rememberArticlesListSearchState(),
+    topBarScrollState: TopBarScrollState = rememberTopBarScrollState(),
     content: @Composable (PaddingValues) -> Unit,
 ) {
+    LaunchedEffect(searchState.isSearching) {
+        if (searchState.isSearching) topBarScrollState.show()
+    }
+    val hideOnScrollModifier = if (searchState.isSearching) {
+        Modifier
+    } else {
+        Modifier.nestedScroll(topBarScrollState.nestedScrollConnection)
+    }
     Scaffold(
-        modifier = modifier,
+        modifier = modifier.then(hideOnScrollModifier),
         scaffoldState = rememberScaffoldState(snackbarHostState = snackbarHostState),
         topBar = {
-            ArticlesListTopBar(
-                title = title,
-                searchState = searchState,
-                onNavigateUp = onNavigateUp,
-                onReadAllClick = onReadAllClick,
-                onSearch = onSearch,
-            )
+            Box(modifier = Modifier.hideOnScroll(topBarScrollState)) {
+                ArticlesListTopBar(
+                    title = title,
+                    searchState = searchState,
+                    onNavigateUp = onNavigateUp,
+                    onReadAllClick = onReadAllClick,
+                    onSearch = onSearch,
+                )
+            }
         },
         floatingActionButton = {
             FloatingActionButton(
