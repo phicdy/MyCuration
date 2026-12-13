@@ -23,6 +23,7 @@
     <string name="title_empty_error">タイトルを入力してください。</string>
     <string name="both_keyword_and_url_empty_error">キーワードと記事URLどちらかを入力してください。</string>
     <string name="no_rss_message">"まずはRSSを登録しましょう！"</string>
+    <string name="last_update_time">最終更新 %1$s</string>
 
     <string name="rss">RSS</string>
     <string name="add_rss">RSS登録</string>

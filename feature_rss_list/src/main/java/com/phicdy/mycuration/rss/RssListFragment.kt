@@ -9,6 +9,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.annotation.DrawableRes
+import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -58,11 +59,14 @@ import com.google.accompanist.swiperefresh.SwipeRefresh
 import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
 import com.phicdy.mycuration.articlelist.ArticlesListActivity
 import com.phicdy.mycuration.articlelist.FavoriteArticlesListActivity
+import com.phicdy.mycuration.data.preference.PreferenceHelper
 import com.phicdy.mycuration.entity.RssListMode
 import com.phicdy.mycuration.entity.RssUpdateIntervalCheckDate
 import com.phicdy.mycuration.resource.MyCurationTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
+import java.time.Instant
+import java.time.ZonedDateTime
 import java.util.Date
 import javax.inject.Inject
 
@@ -230,6 +234,33 @@ class RssListFragment : Fragment() {
         rssListStateStore
         viewLifecycleOwner.lifecycleScope.launch {
             fetchAllRssListActionCreator.run(RssListMode.UNREAD_ONLY)
+        }
+        rssListStateStore.state.observe(viewLifecycleOwner) { state ->
+            if (!state.isRefreshing) showLastUpdateTime()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Also shows the update in background and the change of the date while away
+        showLastUpdateTime()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        // The toolbar is shared with the other tabs
+        (activity as? AppCompatActivity)?.supportActionBar?.subtitle = null
+    }
+
+    private fun showLastUpdateTime() {
+        if (!isResumed) return
+        val actionBar = (activity as? AppCompatActivity)?.supportActionBar ?: return
+        val lastUpdateDate = PreferenceHelper.lastUpdateDate
+        actionBar.subtitle = if (lastUpdateDate == 0L) {
+            null
+        } else {
+            val lastUpdateTime = LastUpdateTimeFormatter.format(Instant.ofEpochMilli(lastUpdateDate), ZonedDateTime.now())
+            getString(com.phicdy.mycuration.resource.R.string.last_update_time, lastUpdateTime)
         }
     }
 

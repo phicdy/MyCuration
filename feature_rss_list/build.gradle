@@ -27,6 +27,7 @@ dependencies {
     implementation project(':resource')
     implementation project(':action_article_list')
 
+    implementation libs.appcompat
     implementation libs.work
     implementation libs.fragment
     implementation libs.accompanist

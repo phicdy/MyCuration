@@ -47,6 +47,7 @@ class AutoUpdateBroadcastReciever : BroadcastReceiver() {
     private suspend fun handleAutoUpdate(context: Context) = coroutineScope {
         val feeds = hiltEntryPoint.provideRssRepository().getAllFeeds()
         hiltEntryPoint.provideNetworkTaskManager().updateAll(feeds)
+        PreferenceHelper.lastUpdateDate = System.currentTimeMillis()
         val manager = AlarmManagerTaskManager(context)
         manager.setNewHatenaUpdateAlarmAfterFeedUpdate(context)
 
