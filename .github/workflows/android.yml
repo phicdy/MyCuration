@@ -89,6 +89,20 @@ jobs:
         run: echo $GOOGLE_SERVICE | base64 --decode > ./app/google-services.json
       - name: Generate screenshots
         run: ./gradlew :feature_article_list:updateDebugScreenshotTestDefaultTestSuite
+      - name: Generate screenshots of the base commit
+        # Used to show only new and changed screenshots in the PR comment
+        if: >-
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository
+        continue-on-error: true
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          git worktree add "$RUNNER_TEMP/base" FETCH_HEAD
+          cp app/google-services.json "$RUNNER_TEMP/base/app/"
+          cd "$RUNNER_TEMP/base"
+          ./gradlew :feature_article_list:updateDebugScreenshotTestDefaultTestSuite
       - name: Upload screenshots
         uses: actions/upload-artifact@v7
         if: always()
@@ -112,9 +126,11 @@ jobs:
         if: steps.screenshots.outputs.count > 0
         env:
           SRC_DIR: feature_article_list/src/screenshotTestDefaultDebug/reference
+          BASE_DIR: ${{ runner.temp }}/base/feature_article_list/src/screenshotTestDefaultDebug/reference
           PR_NUMBER: ${{ github.event.pull_request.number }}
           RUN_ID: ${{ github.run_id }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
           REPOSITORY: ${{ github.repository }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
