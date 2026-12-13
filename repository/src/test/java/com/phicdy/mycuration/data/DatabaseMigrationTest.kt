@@ -31,9 +31,9 @@ class DatabaseMigrationTest {
 
     @Test
     fun schemaVersionIsUnchanged() {
-        // Installs of the current release are at version 5 (4 migration files + 1).
-        // If this changes, migrations would run again (or a downgrade crash would happen) on update.
-        assertThat(Database.Schema.version).isEqualTo(5L)
+        // Version 6 (5 migration files + 1) since feeds.lastUpdated was added by 5.sqm.
+        // If this changes unintentionally, migrations would run again (or a downgrade crash would happen) on update.
+        assertThat(Database.Schema.version).isEqualTo(6L)
     }
 
     @Test
@@ -64,6 +64,20 @@ class DatabaseMigrationTest {
     }
 
     @Test
+    fun migrateFromVersion5KeepsDataAndAddsLastUpdated() {
+        createVersion5Schema()
+        insertSampleData()
+        val before = System.currentTimeMillis()
+
+        Database.Schema.migrate(driver, 5, Database.Schema.version)
+
+        assertSampleDataIsKept(expectedIconPath = "https://example.com/icon.png")
+        // Existing feeds count from the upgrade so that they don't look stale right away
+        val feed = Database(driver).feedQueries.getAllFeeds().executeAsOne()
+        assertThat(feed.lastUpdated).isBetween(before - 1000, System.currentTimeMillis())
+    }
+
+    @Test
     fun migratedSchemaHasSameTablesAndColumnsAsFreshInstall() {
         createVersion4Schema()
         Database.Schema.migrate(driver, 4, Database.Schema.version)
@@ -79,10 +93,18 @@ class DatabaseMigrationTest {
     }
 
     /**
-     * Version 4 is the current schema without favoriteArticles, which was added by 4.sqm.
+     * Version 5 is the current schema without feeds.lastUpdated, which was added by 5.sqm.
+     */
+    private fun createVersion5Schema() {
+        Database.Schema.create(driver)
+        driver.execute(null, "ALTER TABLE feeds DROP COLUMN lastUpdated", 0)
+    }
+
+    /**
+     * Version 4 is version 5 without favoriteArticles, which was added by 4.sqm.
      */
     private fun createVersion4Schema() {
-        Database.Schema.create(driver)
+        createVersion5Schema()
         driver.execute(null, "DROP TABLE favoriteArticles", 0)
     }
 

@@ -13,7 +13,9 @@ sealed class RssListItem : Equatable {
             val rssTitle: String,
             val isDefaultIcon: Boolean,
             val rssIconPath: String,
-            val unreadCount: Int
+            val unreadCount: Int,
+            /** Days since the last successful update, null if the feed is not stale */
+            val staleDays: Long? = null
     ) : RssListItem()
 
     data class Footer(val state: RssListFooterState) : RssListItem()

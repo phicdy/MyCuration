@@ -27,6 +27,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.AlertDialog
 import androidx.compose.material.CircularProgressIndicator
+import androidx.compose.material.ContentAlpha
 import androidx.compose.material.Divider
 import androidx.compose.material.DropdownMenu
 import androidx.compose.material.DropdownMenuItem
@@ -499,6 +500,7 @@ fun SwipeRefreshRssList(
                         id = item.rssId,
                         title = item.rssTitle,
                         unreadCount = item.unreadCount,
+                        staleDays = item.staleDays,
                         onRssClicked = onRssClicked,
                         onRssLongClicked = onRssLongClicked,
                         showDropdownMenu = item.rssId == showDropdownMenuId,
@@ -567,6 +569,7 @@ fun RssContent(
     @DrawableRes iconDrawable: Int = com.phicdy.mycuration.resource.R.drawable.ic_rss,
     title: String,
     unreadCount: Int,
+    staleDays: Long? = null,
     onRssClicked: (Int) -> Unit = {},
     onRssLongClicked: (Int) -> Unit = {},
     showDropdownMenu: Boolean,
@@ -600,6 +603,17 @@ fun RssContent(
                         .weight(1f)
                         .padding(end = 8.dp)
                 )
+                if (staleDays != null) {
+                    Text(
+                        text = stringResource(
+                            id = com.phicdy.mycuration.resource.R.string.days_since_last_update,
+                            staleDays
+                        ),
+                        color = MaterialTheme.colors.onSurface.copy(alpha = ContentAlpha.medium),
+                        fontSize = 12.sp,
+                        modifier = Modifier.padding(end = 8.dp)
+                    )
+                }
                 RssListText(
                     text = unreadCount.toString(),
                     fontSize = 16.sp,
@@ -816,6 +830,15 @@ fun PreviewFavorite() {
 fun PreviewRssContent() {
     MyCurationTheme {
         RssContent(id = 0, title = "title", unreadCount = 10, showDropdownMenu = true)
+    }
+}
+
+@Preview(name = "Stale RSS Content in dark", uiMode = UI_MODE_NIGHT_YES)
+@Preview(name = "Stale RSS Content in light", uiMode = UI_MODE_NIGHT_NO)
+@Composable
+fun PreviewStaleRssContent() {
+    MyCurationTheme {
+        RssContent(id = 0, title = "title", unreadCount = 10, staleDays = 3, showDropdownMenu = false)
     }
 }
 
