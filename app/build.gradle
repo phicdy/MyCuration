@@ -77,6 +77,24 @@ android {
     buildFeatures {
         buildConfig true
     }
+
+    testOptions {
+        animationsDisabled = true
+        managedDevices {
+            localDevices {
+                // Run with ./gradlew :app:pixel6Api30DebugAndroidTest
+                create("pixel6Api30") {
+                    device = "Pixel 6"
+                    sdkVersion = 30
+                    // Automated Test Device image, optimized for instrumented tests
+                    systemImageSource = "aosp-atd"
+                    // Match the x86_64 emulator used before instead of the 32-bit default
+                    require64Bit = true
+                    testedAbi = "x86_64"
+                }
+            }
+        }
+    }
     packaging {
         resources {
             excludes += ['META-INF/AL2.0', 'META-INF/LGPL2.1']
