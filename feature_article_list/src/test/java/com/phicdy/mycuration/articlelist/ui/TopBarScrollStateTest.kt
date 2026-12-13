@@ -44,7 +44,7 @@ class TopBarScrollStateTest {
 
     @Test
     fun `nothing is consumed before the bar is measured`() {
-        val state = TopBarScrollState(hiddenFraction = 0f)
+        val state = TopBarScrollState(initialHiddenFraction = 0f)
         assertThat(state.scroll(-30f)).isZero()
     }
 
