@@ -120,7 +120,7 @@ class RssListFragment : Fragment() {
     @Inject
     lateinit var newRssTitleChangeActionCreator: NewRssTitleChangeActionCreator
 
-    /** Shown at the top of the list, null if the RSS has never been updated */
+    /** Shown at the bottom of the list, null if the RSS has never been updated */
     private var lastUpdateTime: String? by mutableStateOf(null)
 
     override fun onCreateView(
@@ -493,9 +493,6 @@ fun SwipeRefreshRssList(
         modifier = modifier
     ) {
         LazyColumn(modifier = Modifier.fillMaxSize()) {
-            if (lastUpdateTime != null) {
-                item { LastUpdateTimeCaption(lastUpdateTime = lastUpdateTime) }
-            }
             items(items) { item ->
                 when (item) {
                     is RssListItem.All -> AllRssHeader(
@@ -526,6 +523,9 @@ fun SwipeRefreshRssList(
                     )
                 }
             }
+            if (lastUpdateTime != null) {
+                item { LastUpdateTimeCaption(lastUpdateTime = lastUpdateTime) }
+            }
         }
     }
 }
@@ -536,9 +536,10 @@ fun LastUpdateTimeCaption(lastUpdateTime: String) {
         text = lastUpdateTime,
         color = MaterialTheme.colors.onSurface.copy(alpha = ContentAlpha.medium),
         fontSize = 12.sp,
+        textAlign = TextAlign.Center,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, top = 8.dp, end = 16.dp)
+            .padding(16.dp)
     )
 }
 
