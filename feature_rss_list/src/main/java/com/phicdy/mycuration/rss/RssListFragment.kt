@@ -9,7 +9,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.annotation.DrawableRes
-import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -33,12 +32,16 @@ import androidx.compose.material.DropdownMenu
 import androidx.compose.material.DropdownMenuItem
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.OutlinedTextField
+import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import androidx.compose.material.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
@@ -117,6 +120,9 @@ class RssListFragment : Fragment() {
     @Inject
     lateinit var newRssTitleChangeActionCreator: NewRssTitleChangeActionCreator
 
+    /** Shown at the top of the list, null if the RSS has never been updated */
+    private var lastUpdateTime: String? by mutableStateOf(null)
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -127,6 +133,7 @@ class RssListFragment : Fragment() {
                 MyCurationTheme {
                     RssListScreen(
                         store = rssListStateStore,
+                        lastUpdateTime = lastUpdateTime,
                         onRefresh = {
                             lifecycleScope.launch {
                                 updateAllRssListActionCreator.run()
@@ -247,21 +254,13 @@ class RssListFragment : Fragment() {
         showLastUpdateTime()
     }
 
-    override fun onPause() {
-        super.onPause()
-        // The toolbar is shared with the other tabs
-        (activity as? AppCompatActivity)?.supportActionBar?.subtitle = null
-    }
-
     private fun showLastUpdateTime() {
-        if (!isResumed) return
-        val actionBar = (activity as? AppCompatActivity)?.supportActionBar ?: return
         val lastUpdateDate = PreferenceHelper.lastUpdateDate
-        actionBar.subtitle = if (lastUpdateDate == 0L) {
+        lastUpdateTime = if (lastUpdateDate == 0L) {
             null
         } else {
-            val lastUpdateTime = LastUpdateTimeFormatter.format(Instant.ofEpochMilli(lastUpdateDate), ZonedDateTime.now())
-            getString(com.phicdy.mycuration.resource.R.string.last_update_time, lastUpdateTime)
+            val formattedTime = LastUpdateTimeFormatter.format(Instant.ofEpochMilli(lastUpdateDate), ZonedDateTime.now())
+            getString(com.phicdy.mycuration.resource.R.string.last_update_time, formattedTime)
         }
     }
 
@@ -285,6 +284,7 @@ class RssListFragment : Fragment() {
 @Composable
 fun RssListScreen(
     store: RSSListStateStore,
+    lastUpdateTime: String? = null,
     onRefresh: () -> Unit = {},
     onHeaderClicked: () -> Unit = {},
     onRssClicked: (Int) -> Unit = {},
@@ -307,6 +307,7 @@ fun RssListScreen(
     val value = store.state.observeAsState().value ?: return
     RssListScreen(
         items = value.item,
+        lastUpdateTime = lastUpdateTime,
         isInitializing = value.isInitializing,
         isRefreshing = value.isRefreshing,
         messageList = value.messageList,
@@ -338,6 +339,7 @@ fun RssListScreen(
 @Composable
 fun RssListScreen(
     items: List<RssListItem> = emptyList(),
+    lastUpdateTime: String? = null,
     isInitializing: Boolean,
     isRefreshing: Boolean,
     messageList: List<RssListMessage> = emptyList(),
@@ -399,6 +401,7 @@ fun RssListScreen(
                 isRefreshing = isRefreshing,
                 onRefresh = onRefresh,
                 items = items,
+                lastUpdateTime = lastUpdateTime,
                 showDropdownMenuId = showDropdownMenuId,
                 onHeaderClicked = onHeaderClicked,
                 onRssClicked = onRssClicked,
@@ -473,6 +476,7 @@ fun SwipeRefreshRssList(
     isRefreshing: Boolean,
     onRefresh: () -> Unit = {},
     items: List<RssListItem> = emptyList(),
+    lastUpdateTime: String? = null,
     showDropdownMenuId: Int?,
     onHeaderClicked: () -> Unit = {},
     onRssClicked: (Int) -> Unit = {},
@@ -489,6 +493,9 @@ fun SwipeRefreshRssList(
         modifier = modifier
     ) {
         LazyColumn(modifier = Modifier.fillMaxSize()) {
+            if (lastUpdateTime != null) {
+                item { LastUpdateTimeCaption(lastUpdateTime = lastUpdateTime) }
+            }
             items(items) { item ->
                 when (item) {
                     is RssListItem.All -> AllRssHeader(
@@ -521,6 +528,18 @@ fun SwipeRefreshRssList(
             }
         }
     }
+}
+
+@Composable
+fun LastUpdateTimeCaption(lastUpdateTime: String) {
+    Text(
+        text = lastUpdateTime,
+        color = MaterialTheme.colors.onSurface.copy(alpha = ContentAlpha.medium),
+        fontSize = 12.sp,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, top = 8.dp, end = 16.dp)
+    )
 }
 
 @Composable
@@ -839,6 +858,17 @@ fun PreviewRssContent() {
 fun PreviewStaleRssContent() {
     MyCurationTheme {
         RssContent(id = 0, title = "title", unreadCount = 10, staleDays = 3, showDropdownMenu = false)
+    }
+}
+
+@Preview(name = "Last update time in dark", uiMode = UI_MODE_NIGHT_YES)
+@Preview(name = "Last update time in light", uiMode = UI_MODE_NIGHT_NO)
+@Composable
+fun PreviewLastUpdateTimeCaption() {
+    MyCurationTheme {
+        Surface {
+            LastUpdateTimeCaption(lastUpdateTime = "最終更新 12:34")
+        }
     }
 }
 
