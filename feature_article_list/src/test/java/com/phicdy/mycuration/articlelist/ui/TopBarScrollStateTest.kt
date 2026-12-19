@@ -49,6 +49,13 @@ class TopBarScrollStateTest {
     }
 
     @Test
+    fun `scrolling does nothing while disabled`() {
+        val state = state().apply { isEnabled = false }
+        assertThat(state.scroll(-30f)).isZero()
+        assertThat(state.hiddenFraction).isZero()
+    }
+
+    @Test
     fun `show makes the bar fully visible`() {
         val state = state(hiddenFraction = 0.7f)
         state.show()

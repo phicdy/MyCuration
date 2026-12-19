@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -31,20 +32,23 @@ internal class TopBarScrollState(initialHiddenFraction: Float) {
     var hiddenFraction: Float by mutableFloatStateOf(initialHiddenFraction)
         private set
 
+    /** Whether scrolling hides the bar. The bar stays where it is while this is false. */
+    var isEnabled: Boolean by mutableStateOf(true)
+
     /** Full height of the bar in pixels, updated when the bar is measured. */
     var barHeight: Float = 0f
 
     val nestedScrollConnection: NestedScrollConnection = object : NestedScrollConnection {
         // The bar takes the scroll before the list, so the content follows the finger
         override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-            if (barHeight == 0f) return Offset.Zero
+            if (!isEnabled || barHeight == 0f) return Offset.Zero
             val previous = hiddenFraction
             hiddenFraction = (previous - available.y / barHeight).coerceIn(0f, 1f)
             return Offset(x = 0f, y = (previous - hiddenFraction) * barHeight)
         }
 
         override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
-            settle()
+            if (isEnabled) settle()
             return Velocity.Zero
         }
     }

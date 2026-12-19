@@ -21,10 +21,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
-import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -118,6 +118,9 @@ class ArticlesListFragment : Fragment() {
 
     /** ID of the article shown in the host's detail pane, highlighted in the list. */
     var selectedArticleId: Int? by mutableStateOf(null)
+
+    /** Scroll connection of the host's top app bar, which hides while the list is scrolled down. Set by the host. */
+    var topBarScrollConnection: NestedScrollConnection? by mutableStateOf(null)
 
     /** State of the LazyColumn, available while the list is composed. */
     private var listState: LazyListState? = null
@@ -225,8 +228,9 @@ class ArticlesListFragment : Fragment() {
                     }
                 }
                 MyCurationTheme {
-                    // Pass the list scroll to the host, which hides its top app bar on scroll
-                    Box(modifier = Modifier.nestedScroll(rememberNestedScrollInteropConnection())) {
+                    // The list is in its own ComposeView, so the host's connection is applied here
+                    val connection = topBarScrollConnection
+                    Box(modifier = if (connection == null) Modifier else Modifier.nestedScroll(connection)) {
                         ArticleListScreen(
                             uiState = uiState,
                             listState = state,

@@ -65,15 +65,11 @@ internal fun ArticlesListScaffold(
     content: @Composable (PaddingValues) -> Unit,
 ) {
     LaunchedEffect(searchState.isSearching) {
+        topBarScrollState.isEnabled = !searchState.isSearching
         if (searchState.isSearching) topBarScrollState.show()
     }
-    val hideOnScrollModifier = if (searchState.isSearching) {
-        Modifier
-    } else {
-        Modifier.nestedScroll(topBarScrollState.nestedScrollConnection)
-    }
     Scaffold(
-        modifier = modifier.then(hideOnScrollModifier),
+        modifier = modifier.nestedScroll(topBarScrollState.nestedScrollConnection),
         scaffoldState = rememberScaffoldState(snackbarHostState = snackbarHostState),
         topBar = {
             Box(modifier = Modifier.hideOnScroll(topBarScrollState)) {
