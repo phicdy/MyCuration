@@ -48,11 +48,6 @@
       "automerge": false
     },
     {
-      "description": "Merge 0.x versions, such as alpha releases, manually",
-      "matchCurrentVersion": "/^0\\./",
-      "automerge": false
-    },
-    {
       "groupName": "androidx.activity",
       "matchPackageNames": [
         "/^androidx\\.activity:/"
