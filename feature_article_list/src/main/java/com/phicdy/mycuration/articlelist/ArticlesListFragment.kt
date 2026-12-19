@@ -11,6 +11,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.browser.customtabs.CustomTabsIntent
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.LaunchedEffect
@@ -19,6 +20,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.content.ContextCompat
@@ -114,6 +118,9 @@ class ArticlesListFragment : Fragment() {
 
     /** ID of the article shown in the host's detail pane, highlighted in the list. */
     var selectedArticleId: Int? by mutableStateOf(null)
+
+    /** Scroll connection of the host's top app bar, which hides while the list is scrolled down. Set by the host. */
+    var topBarScrollConnection: NestedScrollConnection? by mutableStateOf(null)
 
     /** State of the LazyColumn, available while the list is composed. */
     private var listState: LazyListState? = null
@@ -221,16 +228,20 @@ class ArticlesListFragment : Fragment() {
                     }
                 }
                 MyCurationTheme {
-                    ArticleListScreen(
-                        uiState = uiState,
-                        listState = state,
-                        adProvider = adProvider,
-                        onItemClick = ::readAndOpenArticle,
-                        onItemLongClick = ::shareArticleUrl,
-                        onFavoriteClick = ::toggleFavorite,
-                        onSwipe = ::applySwipeAction,
-                        selectedArticleId = selectedArticleId,
-                    )
+                    // The list is in its own ComposeView, so the host's connection is applied here
+                    val connection = topBarScrollConnection
+                    Box(modifier = if (connection == null) Modifier else Modifier.nestedScroll(connection)) {
+                        ArticleListScreen(
+                            uiState = uiState,
+                            listState = state,
+                            adProvider = adProvider,
+                            onItemClick = ::readAndOpenArticle,
+                            onItemLongClick = ::shareArticleUrl,
+                            onFavoriteClick = ::toggleFavorite,
+                            onSwipe = ::applySwipeAction,
+                            selectedArticleId = selectedArticleId,
+                        )
+                    }
                 }
             }
         }

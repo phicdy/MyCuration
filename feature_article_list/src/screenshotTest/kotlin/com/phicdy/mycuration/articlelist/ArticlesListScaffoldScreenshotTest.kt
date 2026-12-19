@@ -12,7 +12,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.android.tools.screenshot.PreviewTest
 import com.phicdy.mycuration.articlelist.ui.ArticlesListScaffold
 import com.phicdy.mycuration.articlelist.ui.ArticlesListSearchState
+import com.phicdy.mycuration.articlelist.ui.TopBarScrollState
 import com.phicdy.mycuration.articlelist.ui.rememberArticlesListSearchState
+import com.phicdy.mycuration.articlelist.ui.rememberTopBarScrollState
 import com.phicdy.mycuration.articlelist.ui.EmptyArticleList
 import com.phicdy.mycuration.resource.MyCurationTheme
 
@@ -45,8 +47,23 @@ fun ArticlesListScaffoldSearchQueryPreview() {
     ArticlesListScaffoldSample(searchState = rememberArticlesListSearchState(isSearching = true, query = "Kotlin"))
 }
 
+/** Top app bar half hidden by scrolling: its upper part is cut off and the content moves up. */
+@PreviewTest
+@Preview(name = "Light", widthDp = 360, heightDp = 400, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Dark", widthDp = 360, heightDp = 400, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-private fun ArticlesListScaffoldSample(searchState: ArticlesListSearchState) {
+fun ArticlesListScaffoldTopBarHalfHiddenPreview() {
+    ArticlesListScaffoldSample(
+        searchState = rememberArticlesListSearchState(),
+        topBarScrollState = rememberTopBarScrollState(hiddenFraction = 0.5f),
+    )
+}
+
+@Composable
+private fun ArticlesListScaffoldSample(
+    searchState: ArticlesListSearchState,
+    topBarScrollState: TopBarScrollState = rememberTopBarScrollState(),
+) {
     MyCurationTheme {
         ArticlesListScaffold(
             title = stringResource(R.string.all),
@@ -56,6 +73,7 @@ private fun ArticlesListScaffoldSample(searchState: ArticlesListSearchState) {
             onSearch = {},
             onFabClick = {},
             searchState = searchState,
+            topBarScrollState = topBarScrollState,
         ) { innerPadding ->
             Box(modifier = Modifier.padding(innerPadding)) {
                 EmptyArticleList(text = stringResource(R.string.no_article))

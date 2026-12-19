@@ -23,6 +23,7 @@ import androidx.lifecycle.lifecycleScope
 import com.phicdy.mycuration.articlelist.ui.ArticleDetailPane
 import com.phicdy.mycuration.articlelist.ui.ArticlesListPanes
 import com.phicdy.mycuration.articlelist.ui.ArticlesListScaffold
+import com.phicdy.mycuration.articlelist.ui.rememberTopBarScrollState
 import com.phicdy.mycuration.data.preference.PreferenceHelper
 import com.phicdy.mycuration.data.repository.RssRepository
 import com.phicdy.mycuration.entity.Feed
@@ -84,6 +85,7 @@ class ArticlesListActivity : AppCompatActivity(),
                         SideEffect {
                             articlesListFragment?.updatePaneState(isTwoPane, isLargeWindow, selectedArticle)
                         }
+                        val topBarScrollState = rememberTopBarScrollState()
                         ArticlesListScaffold(
                             title = toolbarTitle,
                             snackbarHostState = snackbarHostState,
@@ -91,12 +93,14 @@ class ArticlesListActivity : AppCompatActivity(),
                             onReadAllClick = ::markAllAsRead,
                             onSearch = ::openSearchResult,
                             onFabClick = ::scrollDownAndMarkAsRead,
+                            topBarScrollState = topBarScrollState,
                         ) { innerPadding ->
                             Box(modifier = Modifier.padding(innerPadding)) {
                                 AndroidFragment<ArticlesListFragment>(
                                     arguments = bundleOf(ArticlesListFragment.RSS_ID to feedId),
                                     onUpdate = { fragment ->
                                         articlesListFragment = fragment
+                                        fragment.topBarScrollConnection = topBarScrollState.nestedScrollConnection
                                         fragment.updatePaneState(isTwoPane, isLargeWindow, selectedArticle)
                                     },
                                 )
