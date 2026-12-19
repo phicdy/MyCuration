@@ -1,16 +1,30 @@
 package com.phicdy.mycuration.articlelist
 
+import androidx.lifecycle.SavedStateHandle
 import com.phicdy.action.articlelist.ReadAllArticlesAction
+import com.phicdy.mycuration.articlelist.action.FetchAllArticleListActionCreator
 import com.phicdy.mycuration.articlelist.action.FetchArticleAction
+import com.phicdy.mycuration.articlelist.action.FetchArticleListOfRssActionCreator
+import com.phicdy.mycuration.articlelist.action.FinishStateActionCreator
+import com.phicdy.mycuration.articlelist.action.OpenUrlActionCreator
+import com.phicdy.mycuration.articlelist.action.ReadAllArticlesActionCreator
+import com.phicdy.mycuration.articlelist.action.ReadArticleActionCreator
 import com.phicdy.mycuration.articlelist.action.ReadArticlePositionAction
 import com.phicdy.mycuration.articlelist.action.ScrollAction
+import com.phicdy.mycuration.articlelist.action.ScrollActionCreator
+import com.phicdy.mycuration.articlelist.action.SearchArticleListActionCreator
+import com.phicdy.mycuration.articlelist.action.ShareUrlActionCreator
 import com.phicdy.mycuration.articlelist.action.SwipeAction
+import com.phicdy.mycuration.articlelist.action.SwipeActionCreator
+import com.phicdy.mycuration.articlelist.action.UpdateFavoriteStatusActionCreator
 import com.phicdy.mycuration.articlelist.ui.ArticleListUiState
 import com.phicdy.mycuration.articlelist.ui.ArticleRowUi
 import com.phicdy.mycuration.core.Action
 import com.phicdy.mycuration.core.Dispatcher
+import com.phicdy.mycuration.data.preference.PreferenceHelper
 import com.phicdy.mycuration.entity.Article
 import com.phicdy.mycuration.entity.FavoritableArticle
+import com.phicdy.mycuration.entity.Feed
 import com.phicdy.mycuration.entity.ReadAllArticles
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -23,18 +37,49 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.verify
+import org.mockito.kotlin.verifyNoInteractions
 
 @ExperimentalCoroutinesApi
 class ArticleListViewModelTest {
 
     private val dispatcher = Dispatcher()
+    private val fetchArticleListOfRssActionCreator = mock<FetchArticleListOfRssActionCreator>()
+    private val fetchAllArticleListActionCreator = mock<FetchAllArticleListActionCreator>()
+    private val searchArticleListActionCreator = mock<SearchArticleListActionCreator>()
+    private val updateFavoriteStatusActionCreator = mock<UpdateFavoriteStatusActionCreator>()
+    private val finishStateActionCreator = mock<FinishStateActionCreator>()
+    private val swipeActionCreator = mock<SwipeActionCreator>()
+    private val readAllArticlesActionCreator = mock<ReadAllArticlesActionCreator>()
+    private val readArticleActionCreator = mock<ReadArticleActionCreator>()
+    private val openUrlActionCreator = mock<OpenUrlActionCreator>()
+    private val shareUrlActionCreator = mock<ShareUrlActionCreator>()
+    private val scrollActionCreator = mock<ScrollActionCreator>()
+    private val preferenceHelper = mock<PreferenceHelper>()
     private lateinit var viewModel: ArticleListViewModel
 
     @Before
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
-        viewModel = ArticleListViewModel(scrollActionCreator = mock(), dispatcher = dispatcher)
+        viewModel = createViewModel(SavedStateHandle())
     }
+
+    private fun createViewModel(savedStateHandle: SavedStateHandle): ArticleListViewModel = ArticleListViewModel(
+        savedStateHandle = savedStateHandle,
+        fetchArticleListOfRssActionCreator = fetchArticleListOfRssActionCreator,
+        fetchAllArticleListActionCreator = fetchAllArticleListActionCreator,
+        searchArticleListActionCreator = searchArticleListActionCreator,
+        updateFavoriteStatusActionCreator = updateFavoriteStatusActionCreator,
+        finishStateActionCreator = finishStateActionCreator,
+        swipeActionCreator = swipeActionCreator,
+        readAllArticlesActionCreator = readAllArticlesActionCreator,
+        readArticleActionCreator = readArticleActionCreator,
+        openUrlActionCreator = openUrlActionCreator,
+        shareUrlActionCreator = shareUrlActionCreator,
+        scrollActionCreator = scrollActionCreator,
+        preferenceHelper = preferenceHelper,
+        dispatcher = dispatcher
+    )
 
     @After
     fun tearDown() {
@@ -94,6 +139,87 @@ class ArticleListViewModelTest {
     @Test
     fun `when all articles are read in place then new state is emitted`() =
         assertReSnapshotAfter { ReadAllArticlesAction(ReadAllArticles(1)) }
+
+    @Test
+    fun `when feed ID is not given then all articles are fetched`() = runTest {
+        viewModel.fetchArticles(searchQuery = null)
+        verify(preferenceHelper).setSearchFeedId(Feed.ALL_FEED_ID)
+        verify(fetchAllArticleListActionCreator).run()
+        verifyNoInteractions(fetchArticleListOfRssActionCreator, searchArticleListActionCreator)
+    }
+
+    @Test
+    fun `when feed ID is given then articles of the feed are fetched`() = runTest {
+        val viewModel = createViewModel(SavedStateHandle(mapOf(ArticleListViewModel.RSS_ID to 3)))
+        viewModel.fetchArticles(searchQuery = null)
+        verify(preferenceHelper).setSearchFeedId(3)
+        verify(fetchArticleListOfRssActionCreator).run(3)
+        verifyNoInteractions(fetchAllArticleListActionCreator, searchArticleListActionCreator)
+    }
+
+    @Test
+    fun `when search query is given then articles are searched`() = runTest {
+        viewModel.fetchArticles(searchQuery = "query")
+        verify(searchArticleListActionCreator).run("query")
+        verifyNoInteractions(fetchAllArticleListActionCreator, fetchArticleListOfRssActionCreator)
+    }
+
+    @Test
+    fun `when article is tapped then it is read and opened`() = runTest {
+        val items = fetchArticles()
+        viewModel.readAndOpenArticle(position = 1, isTwoPane = true)
+        verify(readArticleActionCreator).run(1, items)
+        verify(openUrlActionCreator).run(items[1], true)
+    }
+
+    @Test
+    fun `when article is long tapped then its URL is shared`() = runTest {
+        val items = fetchArticles()
+        viewModel.shareArticleUrl(position = 0)
+        verify(shareUrlActionCreator).run(0, items)
+    }
+
+    @Test
+    fun `when favorite is toggled then favorite status is updated`() = runTest {
+        val items = fetchArticles()
+        viewModel.toggleFavorite(position = 1)
+        verify(updateFavoriteStatusActionCreator).run(1, items)
+    }
+
+    @Test
+    fun `when article is swiped then swipe action is applied`() = runTest {
+        val items = fetchArticles()
+        viewModel.applySwipeAction(position = 0, direction = 4)
+        verify(swipeActionCreator).run(0, 4, items)
+    }
+
+    @Test
+    fun `when all articles are marked as read then articles of the feed are read`() = runTest {
+        val viewModel = createViewModel(SavedStateHandle(mapOf(ArticleListViewModel.RSS_ID to 3)))
+        val items = fetchArticles()
+        viewModel.markAllAsRead()
+        verify(readAllArticlesActionCreator).run(3, items)
+    }
+
+    @Test
+    fun `when finish is requested then finish state is checked with pane state`() = runTest {
+        val items = fetchArticles()
+        viewModel.finishIfAllRead(isTwoPane = true)
+        verify(finishStateActionCreator).run(items, true)
+    }
+
+    @Test
+    fun `when scrolled down then visible articles are read`() = runTest {
+        val items = fetchArticles()
+        viewModel.scrollDownAndMarkAsRead(firstVisibleItemPosition = 0, lastCompletelyVisibleItemPosition = 1)
+        verify(scrollActionCreator).run(0, 1, items)
+    }
+
+    private suspend fun fetchArticles(): List<ArticleItem> {
+        val items = listOf(ArticleItem.Content(article(1)), ArticleItem.Content(article(2)))
+        dispatcher.dispatch(FetchArticleAction(items))
+        return items
+    }
 
     private fun assertReSnapshotAfter(action: () -> Action<*>) = runTest {
         val first = article(1)
