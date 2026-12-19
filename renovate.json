@@ -6,13 +6,51 @@
   "labels": [
     "library_update"
   ],
+  "platformAutomerge": false,
   "packageRules": [
     {
-      "description": "GitHub Actionsの更新はメジャーも含めて自動マージ",
+      "description": "Automerge GitHub Actions updates, including major ones",
       "matchManagers": [
         "github-actions"
       ],
       "automerge": true
+    },
+    {
+      "description": "Automerge minor and patch updates of Gradle dependencies and the Gradle wrapper once the release is 3 days old and every check passes",
+      "matchManagers": [
+        "gradle",
+        "gradle-wrapper"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "automerge": true,
+      "minimumReleaseAge": "3 days"
+    },
+    {
+      "description": "Merge minor updates of the build foundation (Kotlin, Compose, AGP, KSP, Hilt, SQLDelight) manually",
+      "matchManagers": [
+        "gradle"
+      ],
+      "matchUpdateTypes": [
+        "minor"
+      ],
+      "matchPackageNames": [
+        "/^org\\.jetbrains\\.kotlin/",
+        "/^androidx\\.compose/",
+        "com.android.tools.build:gradle",
+        "/^com\\.android\\.(application|library)$/",
+        "/^com\\.google\\.devtools\\.ksp/",
+        "/^com\\.google\\.dagger/",
+        "/^app\\.cash\\.sqldelight/"
+      ],
+      "automerge": false
+    },
+    {
+      "description": "Merge 0.x versions, such as alpha releases, manually",
+      "matchCurrentVersion": "/^0\\./",
+      "automerge": false
     },
     {
       "groupName": "androidx.activity",
