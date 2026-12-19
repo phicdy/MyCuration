@@ -19,8 +19,11 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
@@ -36,8 +39,12 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
@@ -233,6 +240,22 @@ fun AddCurationFragmentScreen(
     state: AddCurationState?,
     storeState: StoreCurationState?,
 ) {
+    val loadedState = state as? AddCurationState.Loaded
+    val titleFieldState = rememberTextFieldState(loadedState?.titleField.orEmpty())
+    val wordFieldState = rememberTextFieldState(loadedState?.wordField.orEmpty())
+    // The title of an edited curation is loaded after the screen is shown
+    LaunchedEffect(loadedState != null) {
+        if (loadedState == null) return@LaunchedEffect
+        titleFieldState.setTextAndPlaceCursorAtEnd(loadedState.titleField)
+    }
+    // The store clears the word field when the typed word is added to the list
+    LaunchedEffect(loadedState?.words) {
+        val wordFieldInStore = loadedState?.wordField ?: return@LaunchedEffect
+        if (wordFieldInStore.isNotEmpty()) return@LaunchedEffect
+        wordFieldState.clearText()
+    }
+    NotifyTextChanges(titleFieldState, onTitleFieldChanged)
+    NotifyTextChanges(wordFieldState, onWordFieldChanged)
     Scaffold(
         // Keeps the content clear of the navigation bar and the keyboard
         contentWindowInsets = WindowInsets.safeDrawing,
@@ -252,7 +275,7 @@ fun AddCurationFragmentScreen(
                     IconButton(
                         onClick = {
                             if (state is AddCurationState.Loaded) {
-                                onCheckIconClicked(state.titleField, state.words)
+                                onCheckIconClicked(titleFieldState.text.toString(), state.words)
                             }
                         }
                     ) {
@@ -266,38 +289,32 @@ fun AddCurationFragmentScreen(
         Column(modifier = Modifier.padding(padding)) {
             val localFocusManager = LocalFocusManager.current
             OutlinedTextField(
-                value = if (state is AddCurationState.Loaded) state.titleField else "",
+                state = titleFieldState,
                 label = { Text(stringResource(R.string.curation_title)) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = 16.dp, top = 12.dp, end = 16.dp),
-                onValueChange = onTitleFieldChanged,
                 colors = TextFieldDefaults.outlinedTextFieldColors(
                     focusedBorderColor = MaterialTheme.colors.onPrimary,
                     focusedLabelColor = MaterialTheme.colors.onPrimary,
                     cursorColor = MaterialTheme.colors.onPrimary,
                 ),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                keyboardActions = KeyboardActions(onNext = {
-                    localFocusManager.moveFocus(FocusDirection.Down)
-                }),
+                onKeyboardAction = { localFocusManager.moveFocus(FocusDirection.Down) },
             )
             OutlinedTextField(
-                value = if (state is AddCurationState.Loaded) state.wordField else "",
+                state = wordFieldState,
                 label = { Text(stringResource(R.string.word_setting)) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = 16.dp, top = 12.dp, end = 16.dp),
-                onValueChange = onWordFieldChanged,
                 colors = TextFieldDefaults.outlinedTextFieldColors(
                     focusedBorderColor = MaterialTheme.colors.onPrimary,
                     focusedLabelColor = MaterialTheme.colors.onPrimary,
                     cursorColor = MaterialTheme.colors.onPrimary,
                 ),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = {
-                    onWordSent(if (state is AddCurationState.Loaded) state.wordField else "")
-                })
+                onKeyboardAction = { onWordSent(wordFieldState.text.toString()) },
             )
             if (state is AddCurationState.Loaded && state.words.isNotEmpty()) {
                 LazyColumn(
@@ -318,6 +335,14 @@ fun AddCurationFragmentScreen(
         if (storeState == StoreCurationState.Loading) {
             LoadingIndicatorDialog()
         }
+    }
+}
+
+@Composable
+private fun NotifyTextChanges(textFieldState: TextFieldState, onTextChanged: (String) -> Unit) {
+    val currentOnTextChanged by rememberUpdatedState(onTextChanged)
+    LaunchedEffect(textFieldState) {
+        snapshotFlow { textFieldState.text.toString() }.collect { currentOnTextChanged(it) }
     }
 }
 

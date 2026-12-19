@@ -8,8 +8,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldDecorator
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material.ContentAlpha
 import androidx.compose.material.FloatingActionButton
 import androidx.compose.material.Icon
@@ -104,8 +107,7 @@ private fun ArticlesListTopBar(
         title = {
             if (searchState.isSearching) {
                 SearchField(
-                    query = searchState.query,
-                    onQueryChange = searchState::updateQuery,
+                    queryState = searchState.queryState,
                     onSubmit = {
                         if (searchState.query.isNotBlank()) {
                             onSearch(searchState.query)
@@ -143,8 +145,9 @@ private fun ArticlesListTopBar(
 internal class ArticlesListSearchState(isSearching: Boolean, query: String) {
     var isSearching: Boolean by mutableStateOf(isSearching)
         private set
-    var query: String by mutableStateOf(query)
-        private set
+    val queryState: TextFieldState = TextFieldState(query)
+    val query: String
+        get() = queryState.text.toString()
 
     fun startSearch() {
         isSearching = true
@@ -152,11 +155,7 @@ internal class ArticlesListSearchState(isSearching: Boolean, query: String) {
 
     fun cancelSearch() {
         isSearching = false
-        query = ""
-    }
-
-    fun updateQuery(newQuery: String) {
-        query = newQuery
+        queryState.clearText()
     }
 
     companion object {
@@ -192,8 +191,7 @@ private fun ToolbarAction(
 
 @Composable
 private fun SearchField(
-    query: String,
-    onQueryChange: (String) -> Unit,
+    queryState: TextFieldState,
     onSubmit: () -> Unit,
 ) {
     val focusRequester = remember { FocusRequester() }
@@ -201,19 +199,18 @@ private fun SearchField(
     // The former SearchView used colorPrimary for the text and the hint
     val textColor = colorResource(R.color.primary)
     BasicTextField(
-        value = query,
-        onValueChange = onQueryChange,
+        state = queryState,
         modifier = Modifier
             .fillMaxWidth()
             .focusRequester(focusRequester),
         textStyle = MaterialTheme.typography.body1.copy(color = textColor),
-        singleLine = true,
+        lineLimits = TextFieldLineLimits.SingleLine,
         cursorBrush = SolidColor(textColor),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        keyboardActions = KeyboardActions(onSearch = { onSubmit() }),
-        decorationBox = { innerTextField ->
+        onKeyboardAction = { onSubmit() },
+        decorator = TextFieldDecorator { innerTextField ->
             Box {
-                if (query.isEmpty()) {
+                if (queryState.text.isEmpty()) {
                     Text(
                         text = stringResource(R.string.search_article),
                         style = MaterialTheme.typography.body1,
