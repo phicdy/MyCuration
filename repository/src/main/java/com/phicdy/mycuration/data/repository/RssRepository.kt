@@ -86,17 +86,7 @@ class RssRepository @Inject constructor(
         return@withContext database.feedQueries.transactionWithResult<List<Feed>> {
             database.feedQueries.getAllFeeds()
                     .executeAsList()
-                    .map {
-                        Feed(
-                                id = it._id.toInt(),
-                                title = it.title,
-                                url = it.url,
-                                iconPath = it.iconPath,
-                                format = it.format,
-                                unreadAriticlesCount = it.unreadArticle.toInt(),
-                                siteUrl = it.siteUrl
-                        )
-                    }
+                    .map { it.toFeed() }
         }
     }
 
@@ -111,6 +101,17 @@ class RssRepository @Inject constructor(
             database.feedQueries.transaction {
                 database.feedQueries.updateUnreadArticle(unreadCount.toLong(), feedId.toLong())
                 Timber.d("Finished to update unread article count to $unreadCount in DB. RSS ID is $feedId")
+            }
+        }
+    }
+
+    /**
+     * @param lastUpdated Time in milliseconds of the successful fetch
+     */
+    suspend fun saveLastUpdated(feedId: Int, lastUpdated: Long) {
+        withContext(coroutineDispatcherProvider.io()) {
+            withContext(applicationCoroutineScope.coroutineContext) {
+                database.feedQueries.updateLastUpdated(lastUpdated, feedId.toLong())
             }
         }
     }
@@ -174,6 +175,7 @@ class RssRepository @Inject constructor(
                     iconPath = iconPath,
                     format = format,
                     unreadAriticlesCount = unreadArticle.toInt(),
-                    siteUrl = siteUrl
+                    siteUrl = siteUrl,
+                    lastUpdated = lastUpdated
             )
 }

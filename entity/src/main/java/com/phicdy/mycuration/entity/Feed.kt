@@ -11,7 +11,9 @@ data class Feed(
         var iconPath: String = DEDAULT_ICON_PATH,
         val format: String = "",
         var unreadAriticlesCount: Int = 0,
-        var siteUrl: String = ""
+        var siteUrl: String = "",
+        /** Time in milliseconds of the last successful fetch, 0 if never fetched successfully */
+        var lastUpdated: Long = 0
 ) : Parcelable {
 
     override fun describeContents(): Int {
@@ -25,6 +27,7 @@ data class Feed(
         dest.writeString(iconPath)
         dest.writeString(siteUrl)
         dest.writeInt(unreadAriticlesCount)
+        dest.writeLong(lastUpdated)
     }
 
     companion object {
@@ -56,7 +59,8 @@ data class Feed(
                         url = parcel.readString() ?: "",
                         iconPath = parcel.readString() ?: "",
                         siteUrl = parcel.readString() ?: "",
-                        unreadAriticlesCount = parcel.readInt()
+                        unreadAriticlesCount = parcel.readInt(),
+                        lastUpdated = parcel.readLong()
                 )
             }
 

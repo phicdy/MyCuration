@@ -22,6 +22,7 @@ class UpdateAllRssActionCreator @Inject constructor(
     override suspend fun run() {
         try {
             dispatcher.dispatch(RssListUpdateAction(RssListUpdateState.Started))
+            // Saved at the start too, so that the update on launch doesn't run twice at the same time
             preferenceHelper.lastUpdateDate = System.currentTimeMillis()
             Timber.d("start update rss")
             val now = System.currentTimeMillis()
@@ -31,6 +32,8 @@ class UpdateAllRssActionCreator @Inject constructor(
                     async { networkTaskManager.updateFeed(rss) }
                 }
                 val result: List<Feed> = deferred.awaitAll()
+                // Shown as the last update time, so save the time when the update finished
+                preferenceHelper.lastUpdateDate = System.currentTimeMillis()
                 dispatcher.dispatch(RssListUpdateAction(RssListUpdateState.Finished(result)))
                 val time = System.currentTimeMillis() - now
                 Timber.d("fnish update rss, time: $time millisec")
