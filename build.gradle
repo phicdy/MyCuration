@@ -105,7 +105,7 @@ subprojects {
             implementation 'androidx.compose.material:material-icons-core'
             implementation 'androidx.compose.runtime:runtime-livedata'
 
-            implementation 'androidx.activity:activity-compose:1.13.0'
+            implementation 'androidx.activity:activity-compose:1.13.1'
             implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1'
 
             testImplementation libs.junit
