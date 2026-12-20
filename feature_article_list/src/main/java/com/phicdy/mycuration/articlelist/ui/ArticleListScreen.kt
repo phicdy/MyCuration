@@ -31,7 +31,7 @@ import com.phicdy.mycuration.articlelist.R
 import kotlinx.coroutines.launch
 
 /**
- * Article list rendered with Compose, hosted by ArticlesListFragment.
+ * Article list rendered with Compose, hosted by ArticleListPane.
  *
  * LazyColumn item indices are equal to the indices of the raw ArticleItem list, so the
  * callbacks pass positions that the position based action creators can use as is.

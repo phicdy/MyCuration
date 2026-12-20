@@ -29,10 +29,10 @@ import javax.inject.Inject
 
 /**
  * Logic of the article list screen. Works with any owner whose [SavedStateHandle] has [RSS_ID],
- * such as the fragment (its arguments) or an activity (its intent extras).
+ * such as an activity (its intent extras).
  *
  * Things that need a Context, like opening a browser or the share sheet, are sent to the UI
- * through [interationChannel].
+ * through [interactionEvents].
  */
 @HiltViewModel
 class ArticleListViewModel @Inject constructor(
@@ -59,7 +59,7 @@ class ArticleListViewModel @Inject constructor(
     private val rssId: Int = savedStateHandle[RSS_ID] ?: Feed.ALL_FEED_ID
 
     private val mutableChannel = Channel<Interation>(Channel.UNLIMITED)
-    val interationChannel: Flow<Interation> = mutableChannel.receiveAsFlow()
+    val interactionEvents: Flow<Interation> = mutableChannel.receiveAsFlow()
 
     private val mutableBinding = MutableStateFlow<ArticleListUiBinding>(ArticleListUiBinding.Init)
 

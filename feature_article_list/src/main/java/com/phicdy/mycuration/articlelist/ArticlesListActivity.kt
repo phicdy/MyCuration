@@ -5,25 +5,27 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.SnackbarHostState
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.core.view.WindowCompat
 import androidx.core.net.toUri
-import androidx.core.os.bundleOf
-import androidx.fragment.compose.AndroidFragment
 import androidx.lifecycle.lifecycleScope
+import com.phicdy.mycuration.advertisement.AdProvider
 import com.phicdy.mycuration.articlelist.ui.ArticleDetailPane
 import com.phicdy.mycuration.articlelist.ui.ArticlesListPanes
 import com.phicdy.mycuration.articlelist.ui.ArticlesListScaffold
-import com.phicdy.mycuration.articlelist.ui.rememberTopBarScrollState
+import com.phicdy.mycuration.articlelist.ui.firstVisibleItemPosition
+import com.phicdy.mycuration.articlelist.ui.lastCompletelyVisibleItemPosition
 import com.phicdy.mycuration.data.preference.PreferenceHelper
 import com.phicdy.mycuration.data.repository.RssRepository
 import com.phicdy.mycuration.entity.Feed
@@ -37,20 +39,23 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class ArticlesListActivity : AppCompatActivity(),
-    ArticlesListFragment.OnArticlesListFragmentListener {
+class ArticlesListActivity : AppCompatActivity() {
 
     companion object {
-        private const val RSS_ID = "RSS_ID"
-
         fun createIntent(context: Context, rssId: Int): Intent =
             Intent(context, ArticlesListActivity::class.java).apply {
-                putExtra(RSS_ID, rssId)
+                // ArticleListViewModel reads it from the SavedStateHandle that the extras populate
+                putExtra(ArticleListViewModel.RSS_ID, rssId)
             }
     }
 
     @Inject
     lateinit var rssRepository: RssRepository
+
+    @Inject
+    lateinit var adProvider: AdProvider
+
+    private val viewModel: ArticleListViewModel by viewModels()
 
     private var toolbarTitle: String by mutableStateOf("")
 
@@ -58,9 +63,6 @@ class ArticlesListActivity : AppCompatActivity(),
     private var isOpenInternal: Boolean by mutableStateOf(PreferenceHelper.isOpenInternal)
 
     private val snackbarHostState = SnackbarHostState()
-
-    /** The hosted list, available while it is attached. */
-    private var articlesListFragment: ArticlesListFragment? = null
 
     private val detailRequests = MutableSharedFlow<SelectedArticle>(
         extraBufferCapacity = 1,
@@ -72,7 +74,7 @@ class ArticlesListActivity : AppCompatActivity(),
         WindowCompat.enableEdgeToEdge(window)
 
         // Set feed id and url from main activity
-        val feedId = intent.getIntExtra(RSS_ID, Feed.ALL_FEED_ID)
+        val feedId = intent.getIntExtra(ArticleListViewModel.RSS_ID, Feed.ALL_FEED_ID)
 
         setContent {
             MyCurationTheme {
@@ -81,28 +83,29 @@ class ArticlesListActivity : AppCompatActivity(),
                     detailRequests = detailRequests,
                     modifier = Modifier.systemBarsPadding(),
                     listPane = { isTwoPane, isLargeWindow, selectedArticle ->
-                        // The fragment's own composition reads these, so pass them on every update
-                        SideEffect {
-                            articlesListFragment?.updatePaneState(isTwoPane, isLargeWindow, selectedArticle)
-                        }
-                        val topBarScrollState = rememberTopBarScrollState()
+                        val listState = rememberLazyListState()
+                        // The list is in the same composition as the Scaffold, so its nested
+                        // scroll reaches the top bar's connection on the Scaffold
                         ArticlesListScaffold(
                             title = toolbarTitle,
                             snackbarHostState = snackbarHostState,
                             onNavigateUp = ::finish,
                             onReadAllClick = ::markAllAsRead,
                             onSearch = ::openSearchResult,
-                            onFabClick = ::scrollDownAndMarkAsRead,
-                            topBarScrollState = topBarScrollState,
+                            onFabClick = { scrollDownAndMarkAsRead(listState) },
                         ) { innerPadding ->
                             Box(modifier = Modifier.padding(innerPadding)) {
-                                AndroidFragment<ArticlesListFragment>(
-                                    arguments = bundleOf(ArticlesListFragment.RSS_ID to feedId),
-                                    onUpdate = { fragment ->
-                                        articlesListFragment = fragment
-                                        fragment.topBarScrollConnection = topBarScrollState.nestedScrollConnection
-                                        fragment.updatePaneState(isTwoPane, isLargeWindow, selectedArticle)
-                                    },
+                                ArticleListPane(
+                                    viewModel = viewModel,
+                                    adProvider = adProvider,
+                                    searchQuery = null,
+                                    listState = listState,
+                                    onInternalBrowserError = ::showOpenInternalBrowserError,
+                                    onFinish = ::finish,
+                                    isTwoPane = isTwoPane,
+                                    isLargeWindow = isLargeWindow,
+                                    selectedArticleId = selectedArticle?.id,
+                                    onOpenDetailPane = detailRequests::tryEmit,
                                 )
                             }
                         }
@@ -140,11 +143,14 @@ class ArticlesListActivity : AppCompatActivity(),
 
     private fun markAllAsRead() {
         TrackerHelper.sendButtonEvent(getString(R.string.read_all_articles))
-        articlesListFragment?.markAllAsRead()
+        viewModel.markAllAsRead()
     }
 
-    private fun scrollDownAndMarkAsRead() {
-        articlesListFragment?.scrollDownAndMarkAsRead()
+    private fun scrollDownAndMarkAsRead(listState: LazyListState) {
+        viewModel.scrollDownAndMarkAsRead(
+            listState.firstVisibleItemPosition(),
+            listState.lastCompletelyVisibleItemPosition(),
+        )
         TrackerHelper.sendButtonEvent(getString(R.string.scroll_article_list))
     }
 
@@ -153,16 +159,6 @@ class ArticlesListActivity : AppCompatActivity(),
         intent.action = Intent.ACTION_SEARCH
         intent.putExtra(SearchManager.QUERY, query)
         startActivity(intent)
-    }
-
-    private fun ArticlesListFragment.updatePaneState(
-        isTwoPane: Boolean,
-        isLargeWindow: Boolean,
-        selectedArticle: SelectedArticle?,
-    ) {
-        this.isTwoPane = isTwoPane
-        this.isLargeWindow = isLargeWindow
-        selectedArticleId = selectedArticle?.id
     }
 
     private fun shareArticle(article: SelectedArticle) {
@@ -178,11 +174,7 @@ class ArticlesListActivity : AppCompatActivity(),
         startActivity(Intent(Intent.ACTION_VIEW, article.url.toUri()))
     }
 
-    override fun showArticleInDetailPane(article: SelectedArticle) {
-        detailRequests.tryEmit(article)
-    }
-
-    override fun showOpenInternalBrowserError() {
+    private fun showOpenInternalBrowserError() {
         lifecycleScope.launch {
             snackbarHostState.showSnackbar(getString(R.string.open_internal_browser_error))
         }
