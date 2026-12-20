@@ -32,23 +32,12 @@ import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.withStarted
 import com.phicdy.mycuration.advertisement.AdProvider
-import com.phicdy.mycuration.articlelist.action.FetchAllArticleListActionCreator
-import com.phicdy.mycuration.articlelist.action.FetchArticleListOfRssActionCreator
-import com.phicdy.mycuration.articlelist.action.FinishStateActionCreator
-import com.phicdy.mycuration.articlelist.action.OpenUrlActionCreator
-import com.phicdy.mycuration.articlelist.action.ReadAllArticlesActionCreator
-import com.phicdy.mycuration.articlelist.action.ReadArticleActionCreator
-import com.phicdy.mycuration.articlelist.action.SearchArticleListActionCreator
-import com.phicdy.mycuration.articlelist.action.ShareUrlActionCreator
-import com.phicdy.mycuration.articlelist.action.SwipeActionCreator
-import com.phicdy.mycuration.articlelist.action.UpdateFavoriteStatusActionCreator
 import com.phicdy.mycuration.articlelist.ui.ArticleListScreen
 import com.phicdy.mycuration.articlelist.ui.animateScrollToShowAtBottom
 import com.phicdy.mycuration.articlelist.ui.firstVisibleItemPosition
 import com.phicdy.mycuration.articlelist.ui.lastCompletelyVisibleItemPosition
 import com.phicdy.mycuration.articlelist.util.bitmapFrom
 import com.phicdy.mycuration.data.preference.PreferenceHelper
-import com.phicdy.mycuration.entity.Feed
 import com.phicdy.mycuration.resource.MyCurationTheme
 import com.phicdy.mycuration.tracker.TrackerHelper
 import dagger.hilt.android.AndroidEntryPoint
@@ -65,7 +54,7 @@ import javax.inject.Inject
 class ArticlesListFragment : Fragment() {
 
     companion object {
-        const val RSS_ID = "RSS_ID"
+        const val RSS_ID = ArticleListViewModel.RSS_ID
 
         fun newInstance(rssId: Int) = ArticlesListFragment().apply {
             arguments = Bundle().apply {
@@ -73,40 +62,6 @@ class ArticlesListFragment : Fragment() {
             }
         }
     }
-
-    private val rssId: Int by lazy {
-        arguments?.getInt(RSS_ID, Feed.ALL_FEED_ID) ?: Feed.ALL_FEED_ID
-    }
-
-    @Inject
-    lateinit var fetchArticleListOfRssActionCreator: FetchArticleListOfRssActionCreator
-
-    @Inject
-    lateinit var fetchAllArticleListArticleListActionCreator: FetchAllArticleListActionCreator
-
-    @Inject
-    lateinit var searchArticleListActionCreator: SearchArticleListActionCreator
-
-    @Inject
-    lateinit var updateFavoriteStatusActionCreator: UpdateFavoriteStatusActionCreator
-
-    @Inject
-    lateinit var finishStateActionCreator: FinishStateActionCreator
-
-    @Inject
-    lateinit var swipeActionCreator: SwipeActionCreator
-
-    @Inject
-    lateinit var readAllArticlesActionCreator: ReadAllArticlesActionCreator
-
-    @Inject
-    lateinit var readArticleActionCreator: ReadArticleActionCreator
-
-    @Inject
-    lateinit var openUrlActionCreator: OpenUrlActionCreator
-
-    @Inject
-    lateinit var shareUrlActionCreator: ShareUrlActionCreator
 
     private val viewModel: ArticleListViewModel by viewModels()
 
@@ -149,10 +104,6 @@ class ArticlesListFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Set swipe direction
-        val prefMgr = PreferenceHelper
-        prefMgr.setSearchFeedId(rssId)
-
         viewLifecycleOwner.lifecycleScope.launch {
             // Interactions sent while stopped stay in the channel until the next start
             viewModel.interationChannel.flowWithLifecycle(viewLifecycleOwner.lifecycle).collect { interation ->
@@ -176,25 +127,19 @@ class ArticlesListFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             // Fetch once, when the view is started for the first time
             viewLifecycleOwner.lifecycle.withStarted {}
-            when {
-                activity?.intent?.action == Intent.ACTION_SEARCH -> {
-                    val query = activity?.intent?.getStringExtra(SearchManager.QUERY) ?: ""
-                    searchArticleListActionCreator.run(query)
-                }
-                rssId == Feed.ALL_FEED_ID -> fetchAllArticleListArticleListActionCreator.run()
-                else -> fetchArticleListOfRssActionCreator.run(rssId)
+            val intent = activity?.intent
+            val searchQuery = if (intent?.action == Intent.ACTION_SEARCH) {
+                intent.getStringExtra(SearchManager.QUERY).orEmpty()
+            } else {
+                null
             }
+            viewModel.fetchArticles(searchQuery)
         }
     }
 
     private fun runFinishActionCreator() {
-        viewLifecycleOwner.lifecycleScope.launch {
-            finishStateActionCreator.run(currentArticles(), isTwoPane)
-        }
+        viewModel.finishIfAllRead(isTwoPane)
     }
-
-    /** Raw list that corresponds to the rows of the LazyColumn, for position based action creators. */
-    private fun currentArticles(): List<ArticleItem> = viewModel.binding.value.toArticleItems()
 
     override fun onAttach(context: Context) {
         super.onAttach(context)
@@ -235,10 +180,10 @@ class ArticlesListFragment : Fragment() {
                             uiState = uiState,
                             listState = state,
                             adProvider = adProvider,
-                            onItemClick = ::readAndOpenArticle,
-                            onItemLongClick = ::shareArticleUrl,
-                            onFavoriteClick = ::toggleFavorite,
-                            onSwipe = ::applySwipeAction,
+                            onItemClick = { position -> viewModel.readAndOpenArticle(position, isTwoPane) },
+                            onItemLongClick = viewModel::shareArticleUrl,
+                            onFavoriteClick = viewModel::toggleFavorite,
+                            onSwipe = viewModel::applySwipeAction,
                             selectedArticleId = selectedArticleId,
                         )
                     }
@@ -255,15 +200,12 @@ class ArticlesListFragment : Fragment() {
         val state = listState ?: return
         viewModel.scrollDownAndMarkAsRead(
                 state.firstVisibleItemPosition(),
-                state.lastCompletelyVisibleItemPosition(),
-                currentArticles()
+                state.lastCompletelyVisibleItemPosition()
         )
     }
 
     fun markAllAsRead() {
-        viewLifecycleOwner.lifecycleScope.launch {
-            readAllArticlesActionCreator.run(rssId, currentArticles())
-        }
+        viewModel.markAllAsRead()
     }
 
     private fun openInternalWebView(url: String) {
@@ -318,34 +260,5 @@ class ArticlesListFragment : Fragment() {
         intent.type = "text/plain"
         intent.putExtra(Intent.EXTRA_TEXT, url)
         startActivity(intent)
-    }
-
-    private fun readAndOpenArticle(position: Int) {
-        val articles = currentArticles()
-        viewLifecycleOwner.lifecycleScope.launch {
-            readArticleActionCreator.run(position, articles)
-            openUrlActionCreator.run(articles[position], isTwoPane)
-        }
-    }
-
-    private fun shareArticleUrl(position: Int) {
-        val articles = currentArticles()
-        viewLifecycleOwner.lifecycleScope.launch {
-            shareUrlActionCreator.run(position, articles)
-        }
-    }
-
-    private fun toggleFavorite(position: Int) {
-        val articles = currentArticles()
-        viewLifecycleOwner.lifecycleScope.launch {
-            updateFavoriteStatusActionCreator.run(position, articles)
-        }
-    }
-
-    private fun applySwipeAction(position: Int, direction: Int) {
-        val articles = currentArticles()
-        viewLifecycleOwner.lifecycleScope.launch {
-            swipeActionCreator.run(position, direction, articles)
-        }
     }
 }
