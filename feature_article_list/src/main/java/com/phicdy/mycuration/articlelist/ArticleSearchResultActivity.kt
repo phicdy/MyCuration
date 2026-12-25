@@ -27,6 +27,8 @@ class ArticleSearchResultActivity : AppCompatActivity() {
 
     private val viewModel: ArticleListViewModel by viewModels()
 
+    private val navigator = ArticleListNavigator(this)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.enableEdgeToEdge(window)
@@ -47,7 +49,12 @@ class ArticleSearchResultActivity : AppCompatActivity() {
                     adProvider = adProvider,
                     searchQuery = searchQuery,
                     listState = rememberLazyListState(),
-                    onInternalBrowserError = ::showOpenInternalBrowserError,
+                    onOpenInternalBrowser = { url ->
+                        navigator.openInternalBrowser(url, onError = ::showOpenInternalBrowserError)
+                    },
+                    // Not next to the app: this screen does not support large windows
+                    onOpenExternalBrowser = { url -> navigator.openExternalBrowser(url, isLargeWindow = false) },
+                    onShare = navigator::share,
                     onFinish = ::finish,
                 )
             }

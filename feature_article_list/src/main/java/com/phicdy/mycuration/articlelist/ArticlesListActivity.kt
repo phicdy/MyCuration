@@ -1,6 +1,5 @@
 package com.phicdy.mycuration.articlelist
 
-import android.app.SearchManager
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -18,7 +17,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.core.view.WindowCompat
-import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
 import com.phicdy.mycuration.advertisement.AdProvider
 import com.phicdy.mycuration.articlelist.ui.ArticleDetailPane
@@ -57,6 +55,8 @@ class ArticlesListActivity : AppCompatActivity() {
 
     private val viewModel: ArticleListViewModel by viewModels()
 
+    private val navigator = ArticleListNavigator(this)
+
     private var toolbarTitle: String by mutableStateOf("")
 
     /** Re-read on resume, so a change in the settings applies when coming back. */
@@ -91,7 +91,7 @@ class ArticlesListActivity : AppCompatActivity() {
                             snackbarHostState = snackbarHostState,
                             onNavigateUp = ::finish,
                             onReadAllClick = ::markAllAsRead,
-                            onSearch = ::openSearchResult,
+                            onSearch = navigator::openSearchResult,
                             onFabClick = { scrollDownAndMarkAsRead(listState) },
                         ) { innerPadding ->
                             Box(modifier = Modifier.padding(innerPadding)) {
@@ -100,10 +100,15 @@ class ArticlesListActivity : AppCompatActivity() {
                                     adProvider = adProvider,
                                     searchQuery = null,
                                     listState = listState,
-                                    onInternalBrowserError = ::showOpenInternalBrowserError,
+                                    onOpenInternalBrowser = { url ->
+                                        navigator.openInternalBrowser(url, onError = ::showOpenInternalBrowserError)
+                                    },
+                                    onOpenExternalBrowser = { url ->
+                                        navigator.openExternalBrowser(url, isLargeWindow)
+                                    },
+                                    onShare = navigator::share,
                                     onFinish = ::finish,
                                     isTwoPane = isTwoPane,
-                                    isLargeWindow = isLargeWindow,
                                     selectedArticleId = selectedArticle?.id,
                                     onOpenDetailPane = detailRequests::tryEmit,
                                 )
@@ -113,8 +118,8 @@ class ArticlesListActivity : AppCompatActivity() {
                     detailPane = { selectedArticle ->
                         ArticleDetailPane(
                             article = selectedArticle,
-                            onShareClick = ::shareArticle,
-                            onOpenInBrowserClick = ::openArticleInBrowser,
+                            onShareClick = { navigator.share(it.url) },
+                            onOpenInBrowserClick = { navigator.openDefaultBrowser(it.url) },
                         )
                     },
                 )
@@ -152,26 +157,6 @@ class ArticlesListActivity : AppCompatActivity() {
             listState.lastCompletelyVisibleItemPosition(),
         )
         TrackerHelper.sendButtonEvent(getString(R.string.scroll_article_list))
-    }
-
-    private fun openSearchResult(query: String) {
-        val intent = Intent(this, ArticleSearchResultActivity::class.java)
-        intent.action = Intent.ACTION_SEARCH
-        intent.putExtra(SearchManager.QUERY, query)
-        startActivity(intent)
-    }
-
-    private fun shareArticle(article: SelectedArticle) {
-        TrackerHelper.sendButtonEvent(getString(R.string.share_article))
-        val intent = Intent(Intent.ACTION_SEND)
-            .setType("text/plain")
-            .putExtra(Intent.EXTRA_TEXT, article.url)
-        startActivity(intent)
-    }
-
-    private fun openArticleInBrowser(article: SelectedArticle) {
-        TrackerHelper.sendButtonEvent(getString(R.string.tap_article_external))
-        startActivity(Intent(Intent.ACTION_VIEW, article.url.toUri()))
     }
 
     private fun showOpenInternalBrowserError() {
