@@ -51,7 +51,6 @@ dependencies {
     implementation libs.constraintlayout
     implementation libs.browser
     implementation libs.fragment
-    implementation libs.fragment.compose
     implementation libs.compose.material3
     implementation libs.compose.material3.adaptive
     implementation libs.compose.material3.adaptive.layout

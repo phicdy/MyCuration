@@ -54,18 +54,11 @@ class ArticleListReducer(
             is OpenExternalBrowserAction -> send(Interation.OpenExternalWebBrowser(action.value))
             is OpenDetailPaneAction -> send(Interation.OpenDetailPane(action.value))
             is ShareUrlAction -> send(Interation.Share(action.value))
-            is ReadArticlePositionAction -> {
-                refreshUiState()
-                send(Interation.ReadArticle(action.value))
-            }
-            is ReadAllArticlesAction -> {
-                refreshUiState()
-                send(Interation.ReadAllOfArticles)
-            }
-            is SwipeAction -> {
-                refreshUiState()
-                send(Interation.SwipeArtilce(action.value))
-            }
+            // Changed rows are re-rendered from the UI state; the ViewModel checks whether to
+            // finish after a swipe or reading all
+            is ReadArticlePositionAction -> refreshUiState()
+            is ReadAllArticlesAction -> refreshUiState()
+            is SwipeAction -> refreshUiState()
             is FinishAction -> send(Interation.Finish)
             is FetchArticleAction -> emit(ArticleListUiBinding.Loaded(action.value))
             is UpdateFavoriteAction -> emit(ArticleListUiBinding.Loaded(action.value))
