@@ -38,6 +38,7 @@ import org.junit.Before
 import org.junit.Test
 import org.mockito.kotlin.inOrder
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoInteractions
 
@@ -57,12 +58,13 @@ class ArticleListViewModelTest {
     private val shareUrlActionCreator = mock<ShareUrlActionCreator>()
     private val scrollActionCreator = mock<ScrollActionCreator>()
     private val preferenceHelper = mock<PreferenceHelper>()
-    private lateinit var viewModel: ArticleListViewModel
+
+    // Created on first use, so tests that create their own view model fetch only once
+    private val viewModel: ArticleListViewModel by lazy { createViewModel(SavedStateHandle()) }
 
     @Before
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
-        viewModel = createViewModel(SavedStateHandle())
     }
 
     private fun createViewModel(savedStateHandle: SavedStateHandle): ArticleListViewModel = ArticleListViewModel(
@@ -142,25 +144,24 @@ class ArticleListViewModelTest {
         assertReSnapshotAfter { ReadAllArticlesAction(ReadAllArticles(1)) }
 
     @Test
-    fun `when feed ID is not given then all articles are fetched`() = runTest {
-        viewModel.fetchArticles(searchQuery = null)
+    fun `when created without feed ID then all articles are fetched once`() = runTest {
+        createViewModel(SavedStateHandle())
         verify(preferenceHelper).setSearchFeedId(Feed.ALL_FEED_ID)
-        verify(fetchAllArticleListActionCreator).run()
+        verify(fetchAllArticleListActionCreator, times(1)).run()
         verifyNoInteractions(fetchArticleListOfRssActionCreator, searchArticleListActionCreator)
     }
 
     @Test
-    fun `when feed ID is given then articles of the feed are fetched`() = runTest {
-        val viewModel = createViewModel(SavedStateHandle(mapOf(ArticleListViewModel.RSS_ID to 3)))
-        viewModel.fetchArticles(searchQuery = null)
+    fun `when created with feed ID then articles of the feed are fetched`() = runTest {
+        createViewModel(SavedStateHandle(mapOf(ArticleListViewModel.RSS_ID to 3)))
         verify(preferenceHelper).setSearchFeedId(3)
         verify(fetchArticleListOfRssActionCreator).run(3)
         verifyNoInteractions(fetchAllArticleListActionCreator, searchArticleListActionCreator)
     }
 
     @Test
-    fun `when search query is given then articles are searched`() = runTest {
-        viewModel.fetchArticles(searchQuery = "query")
+    fun `when created with search query then articles are searched`() = runTest {
+        createViewModel(SavedStateHandle(mapOf(ArticleListViewModel.SEARCH_QUERY to "query")))
         verify(searchArticleListActionCreator).run("query")
         verifyNoInteractions(fetchAllArticleListActionCreator, fetchArticleListOfRssActionCreator)
     }
