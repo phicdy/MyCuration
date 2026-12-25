@@ -36,6 +36,7 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
+import org.mockito.kotlin.clearInvocations
 import org.mockito.kotlin.inOrder
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.times
@@ -58,13 +59,12 @@ class ArticleListViewModelTest {
     private val shareUrlActionCreator = mock<ShareUrlActionCreator>()
     private val scrollActionCreator = mock<ScrollActionCreator>()
     private val preferenceHelper = mock<PreferenceHelper>()
-
-    // Created on first use, so tests that create their own view model fetch only once
-    private val viewModel: ArticleListViewModel by lazy { createViewModel(SavedStateHandle()) }
+    private lateinit var viewModel: ArticleListViewModel
 
     @Before
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
+        viewModel = createViewModel(SavedStateHandle())
     }
 
     private fun createViewModel(savedStateHandle: SavedStateHandle): ArticleListViewModel = ArticleListViewModel(
@@ -145,7 +145,7 @@ class ArticleListViewModelTest {
 
     @Test
     fun `when created without feed ID then all articles are fetched once`() = runTest {
-        createViewModel(SavedStateHandle())
+        // The view model of setUp() has no feed ID
         verify(preferenceHelper).setSearchFeedId(Feed.ALL_FEED_ID)
         verify(fetchAllArticleListActionCreator, times(1)).run()
         verifyNoInteractions(fetchArticleListOfRssActionCreator, searchArticleListActionCreator)
@@ -153,6 +153,7 @@ class ArticleListViewModelTest {
 
     @Test
     fun `when created with feed ID then articles of the feed are fetched`() = runTest {
+        clearFetchInvocations()
         createViewModel(SavedStateHandle(mapOf(ArticleListViewModel.RSS_ID to 3)))
         verify(preferenceHelper).setSearchFeedId(3)
         verify(fetchArticleListOfRssActionCreator).run(3)
@@ -161,6 +162,7 @@ class ArticleListViewModelTest {
 
     @Test
     fun `when created with search query then articles are searched`() = runTest {
+        clearFetchInvocations()
         createViewModel(SavedStateHandle(mapOf(ArticleListViewModel.SEARCH_QUERY to "query")))
         verify(searchArticleListActionCreator).run("query")
         verifyNoInteractions(fetchAllArticleListActionCreator, fetchArticleListOfRssActionCreator)
@@ -233,6 +235,16 @@ class ArticleListViewModelTest {
         val items = fetchArticles()
         viewModel.scrollDownAndMarkAsRead(firstVisibleItemPosition = 0, lastCompletelyVisibleItemPosition = 1)
         verify(scrollActionCreator).run(0, 1, items)
+    }
+
+    /** Forgets the fetch of the view model of setUp(). */
+    private fun clearFetchInvocations() {
+        clearInvocations(
+            preferenceHelper,
+            fetchAllArticleListActionCreator,
+            fetchArticleListOfRssActionCreator,
+            searchArticleListActionCreator,
+        )
     }
 
     private suspend fun fetchArticles(): List<ArticleItem> {
