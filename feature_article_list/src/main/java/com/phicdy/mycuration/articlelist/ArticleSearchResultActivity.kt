@@ -27,6 +27,12 @@ class ArticleSearchResultActivity : AppCompatActivity() {
 
     private val viewModel: ArticleListViewModel by viewModels()
 
+    // The search result is always shown in a single pane, so no detail pane is needed
+    private val navigator = ActivityArticleListNavigator(
+        activity = this,
+        onInternalBrowserError = ::showOpenInternalBrowserError,
+    )
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.enableEdgeToEdge(window)
@@ -47,8 +53,7 @@ class ArticleSearchResultActivity : AppCompatActivity() {
                     adProvider = adProvider,
                     searchQuery = searchQuery,
                     listState = rememberLazyListState(),
-                    onInternalBrowserError = ::showOpenInternalBrowserError,
-                    onFinish = ::finish,
+                    navigator = navigator,
                 )
             }
         }

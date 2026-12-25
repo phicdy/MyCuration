@@ -36,6 +36,7 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
+import org.mockito.kotlin.inOrder
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoInteractions
@@ -189,16 +190,34 @@ class ArticleListViewModelTest {
     @Test
     fun `when article is swiped then swipe action is applied`() = runTest {
         val items = fetchArticles()
-        viewModel.applySwipeAction(position = 0, direction = 4)
+        viewModel.applySwipeAction(position = 0, direction = 4, isTwoPane = false)
         verify(swipeActionCreator).run(0, 4, items)
+    }
+
+    @Test
+    fun `when article is swiped then finish state is checked after the swipe with pane state`() = runTest {
+        val items = fetchArticles()
+        viewModel.applySwipeAction(position = 0, direction = 4, isTwoPane = true)
+        val order = inOrder(swipeActionCreator, finishStateActionCreator)
+        order.verify(swipeActionCreator).run(0, 4, items)
+        order.verify(finishStateActionCreator).run(items, true)
     }
 
     @Test
     fun `when all articles are marked as read then articles of the feed are read`() = runTest {
         val viewModel = createViewModel(SavedStateHandle(mapOf(ArticleListViewModel.RSS_ID to 3)))
         val items = fetchArticles()
-        viewModel.markAllAsRead()
+        viewModel.markAllAsRead(isTwoPane = false)
         verify(readAllArticlesActionCreator).run(3, items)
+    }
+
+    @Test
+    fun `when all articles are marked as read then finish state is checked after reading with pane state`() = runTest {
+        val items = fetchArticles()
+        viewModel.markAllAsRead(isTwoPane = false)
+        val order = inOrder(readAllArticlesActionCreator, finishStateActionCreator)
+        order.verify(readAllArticlesActionCreator).run(Feed.ALL_FEED_ID, items)
+        order.verify(finishStateActionCreator).run(items, false)
     }
 
     @Test

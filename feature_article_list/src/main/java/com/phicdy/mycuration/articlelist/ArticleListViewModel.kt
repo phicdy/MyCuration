@@ -31,8 +31,8 @@ import javax.inject.Inject
  * Logic of the article list screen. Works with any owner whose [SavedStateHandle] has [RSS_ID],
  * such as an activity (its intent extras).
  *
- * Things that need a Context, like opening a browser or the share sheet, are sent to the UI
- * through [interactionEvents].
+ * Transitions that need a Context, like opening a browser or the share sheet, and scroll requests
+ * are sent to the UI through [interactionEvents] (see [handleInteraction]).
  */
 @HiltViewModel
 class ArticleListViewModel @Inject constructor(
@@ -115,16 +115,23 @@ class ArticleListViewModel @Inject constructor(
         }
     }
 
-    fun applySwipeAction(position: Int, direction: Int) {
+    /** Applies the swipe action and then finishes the screen if all articles are read. */
+    fun applySwipeAction(position: Int, direction: Int, isTwoPane: Boolean) {
         val articles = currentArticles
         viewModelScope.launch {
             swipeActionCreator.run(position, direction, articles)
+            // The action creator updates the status of the articles in place
+            finishStateActionCreator.run(articles, isTwoPane)
         }
     }
 
-    fun markAllAsRead() {
+    /** Marks all articles as read and then finishes the screen if the setting allows it. */
+    fun markAllAsRead(isTwoPane: Boolean) {
+        val articles = currentArticles
         viewModelScope.launch {
-            readAllArticlesActionCreator.run(rssId, currentArticles)
+            readAllArticlesActionCreator.run(rssId, articles)
+            // The action creator updates the status of the articles in place
+            finishStateActionCreator.run(articles, isTwoPane)
         }
     }
 
