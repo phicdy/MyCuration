@@ -5,9 +5,11 @@ import com.phicdy.action.articlelist.ReadAllArticlesAction
 import com.phicdy.mycuration.articlelist.action.FetchAllArticleListActionCreator
 import com.phicdy.mycuration.articlelist.action.FetchArticleAction
 import com.phicdy.mycuration.articlelist.action.FetchArticleListOfRssActionCreator
+import com.phicdy.mycuration.articlelist.action.FetchFavoriteArticleListActionCreator
 import com.phicdy.mycuration.articlelist.action.FinishStateActionCreator
 import com.phicdy.mycuration.articlelist.action.OpenUrlActionCreator
 import com.phicdy.mycuration.articlelist.action.ReadAllArticlesActionCreator
+import com.phicdy.mycuration.articlelist.action.ReadAllFavoriteArticlesActionCreator
 import com.phicdy.mycuration.articlelist.action.ReadArticleActionCreator
 import com.phicdy.mycuration.articlelist.action.ReadArticlePositionAction
 import com.phicdy.mycuration.articlelist.action.ScrollAction
@@ -37,11 +39,13 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.mockito.kotlin.clearInvocations
+import org.mockito.kotlin.doSuspendableAnswer
 import org.mockito.kotlin.inOrder
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoInteractions
+import org.mockito.kotlin.whenever
 
 @ExperimentalCoroutinesApi
 class ArticleListViewModelTest {
@@ -50,10 +54,12 @@ class ArticleListViewModelTest {
     private val fetchArticleListOfRssActionCreator = mock<FetchArticleListOfRssActionCreator>()
     private val fetchAllArticleListActionCreator = mock<FetchAllArticleListActionCreator>()
     private val searchArticleListActionCreator = mock<SearchArticleListActionCreator>()
+    private val fetchFavoriteArticleListActionCreator = mock<FetchFavoriteArticleListActionCreator>()
     private val updateFavoriteStatusActionCreator = mock<UpdateFavoriteStatusActionCreator>()
     private val finishStateActionCreator = mock<FinishStateActionCreator>()
     private val swipeActionCreator = mock<SwipeActionCreator>()
     private val readAllArticlesActionCreator = mock<ReadAllArticlesActionCreator>()
+    private val readAllFavoriteArticlesActionCreator = mock<ReadAllFavoriteArticlesActionCreator>()
     private val readArticleActionCreator = mock<ReadArticleActionCreator>()
     private val openUrlActionCreator = mock<OpenUrlActionCreator>()
     private val shareUrlActionCreator = mock<ShareUrlActionCreator>()
@@ -72,10 +78,12 @@ class ArticleListViewModelTest {
         fetchArticleListOfRssActionCreator = fetchArticleListOfRssActionCreator,
         fetchAllArticleListActionCreator = fetchAllArticleListActionCreator,
         searchArticleListActionCreator = searchArticleListActionCreator,
+        fetchFavoriteArticleListActionCreator = fetchFavoriteArticleListActionCreator,
         updateFavoriteStatusActionCreator = updateFavoriteStatusActionCreator,
         finishStateActionCreator = finishStateActionCreator,
         swipeActionCreator = swipeActionCreator,
         readAllArticlesActionCreator = readAllArticlesActionCreator,
+        readAllFavoriteArticlesActionCreator = readAllFavoriteArticlesActionCreator,
         readArticleActionCreator = readArticleActionCreator,
         openUrlActionCreator = openUrlActionCreator,
         shareUrlActionCreator = shareUrlActionCreator,
@@ -166,6 +174,36 @@ class ArticleListViewModelTest {
         createViewModel(SavedStateHandle(mapOf(ArticleListViewModel.SEARCH_QUERY to "query")))
         verify(searchArticleListActionCreator).run("query")
         verifyNoInteractions(fetchAllArticleListActionCreator, fetchArticleListOfRssActionCreator)
+    }
+
+    @Test
+    fun `when created for favorites then favorite articles are fetched without changing search feed`() = runTest {
+        clearFetchInvocations()
+        createViewModel(SavedStateHandle(mapOf(ArticleListViewModel.IS_FAVORITE to true)))
+        verify(fetchFavoriteArticleListActionCreator, times(1)).run()
+        verifyNoInteractions(
+            preferenceHelper,
+            fetchAllArticleListActionCreator,
+            fetchArticleListOfRssActionCreator,
+            searchArticleListActionCreator,
+        )
+    }
+
+    @Test
+    fun `when all favorites are marked as read then rows are refreshed and the screen stays open`() = runTest {
+        viewModel = createViewModel(SavedStateHandle(mapOf(ArticleListViewModel.IS_FAVORITE to true)))
+        val items = fetchArticles()
+        whenever(readAllFavoriteArticlesActionCreator.run(items)).doSuspendableAnswer {
+            // The action creator mutates the status in place without dispatching an action
+            items.forEach { (it as ArticleItem.Content).value.status = Article.READ }
+        }
+        assertThat(readFlags()).containsExactly(false, false)
+
+        viewModel.markAllAsRead(isTwoPane = false)
+
+        verify(readAllFavoriteArticlesActionCreator).run(items)
+        assertThat(readFlags()).containsExactly(true, true)
+        verifyNoInteractions(readAllArticlesActionCreator, finishStateActionCreator)
     }
 
     @Test

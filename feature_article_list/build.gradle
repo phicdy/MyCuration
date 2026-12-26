@@ -48,9 +48,7 @@ dependencies {
     implementation libs.recyclerview
     implementation libs.lifecycle.runtime
     implementation libs.material
-    implementation libs.constraintlayout
     implementation libs.browser
-    implementation libs.fragment
     implementation libs.compose.material3
     implementation libs.compose.material3.adaptive
     implementation libs.compose.material3.adaptive.layout
@@ -64,6 +62,5 @@ dependencies {
 
     implementation libs.glide
 
-    testImplementation libs.core.testing
     testImplementation libs.coroutines.test
 }

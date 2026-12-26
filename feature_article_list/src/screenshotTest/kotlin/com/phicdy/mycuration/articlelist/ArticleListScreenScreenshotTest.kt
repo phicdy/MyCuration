@@ -5,10 +5,14 @@ import android.content.res.Configuration
 import android.view.ViewGroup
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.android.tools.screenshot.PreviewTest
 import com.phicdy.mycuration.advertisement.AdFragment
@@ -17,6 +21,7 @@ import com.phicdy.mycuration.advertisement.AdViewHolder
 import com.phicdy.mycuration.articlelist.ui.ArticleListScreen
 import com.phicdy.mycuration.articlelist.ui.ArticleListUiState
 import com.phicdy.mycuration.articlelist.ui.ArticleRowUi
+import com.phicdy.mycuration.articlelist.ui.ArticlesListScaffold
 import com.phicdy.mycuration.resource.MyCurationTheme
 
 /**
@@ -39,6 +44,33 @@ fun ArticleListScreenEmptyPreview() {
     ArticleListScreenContainer(
         uiState = ArticleListUiState.Empty(ArticleListUiState.EmptyReason.NO_ARTICLE),
     )
+}
+
+/** Screen of FavoriteArticlesListActivity: the list in the frame with the title of the favorites. */
+@PreviewTest
+@Preview(name = "Light", widthDp = 360, heightDp = 480, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Dark", widthDp = 360, heightDp = 480, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+fun FavoriteArticlesListPreview() {
+    MyCurationTheme {
+        ArticlesListScaffold(
+            title = stringResource(R.string.favorite),
+            snackbarHostState = remember { SnackbarHostState() },
+            onNavigateUp = {},
+            onReadAllClick = {},
+            onSearch = {},
+            onFabClick = {},
+            hidesTopBarOnScroll = false,
+        ) { innerPadding ->
+            Box(modifier = Modifier.padding(innerPadding)) {
+                ArticleListScreenContainer(
+                    uiState = ArticleListUiState.Loaded(
+                        sampleListRows.filterIsInstance<ArticleRowUi.Content>().map { it.copy(isFavorite = true) },
+                    ),
+                )
+            }
+        }
+    }
 }
 
 @Composable

@@ -19,9 +19,10 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.isActive
 
 /**
- * Article list of ArticlesListActivity and ArticleSearchResultActivity: renders
- * [ArticleListScreen] with the state of [viewModel] and passes the transitions it requests, like
- * opening the browser or the share sheet, to [navigator]. [viewModel] fetches the articles itself.
+ * Article list of ArticlesListActivity, ArticleSearchResultActivity and
+ * FavoriteArticlesListActivity: renders [ArticleListScreen] with the state of [viewModel] and
+ * passes the transitions it requests, like opening the browser or the share sheet, to
+ * [navigator]. [viewModel] fetches the articles itself.
  *
  * @param listState state of the list, hoisted so that the host's FAB can read the visible items
  * @param navigator opens, shares and finishes for the host

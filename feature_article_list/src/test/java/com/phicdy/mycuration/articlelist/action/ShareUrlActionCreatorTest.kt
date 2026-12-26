@@ -1,31 +1,25 @@
 package com.phicdy.mycuration.articlelist.action
 
-import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import com.phicdy.mycuration.articlelist.ArticleItem
-import com.phicdy.mycuration.articlelist.store.ShareUrlStore
 import com.phicdy.mycuration.core.Dispatcher
 import com.phicdy.mycuration.entity.FavoritableArticle
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
 import org.assertj.core.api.Assertions.assertThat
-import org.junit.Rule
 import org.junit.Test
+import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.verify
+import org.mockito.kotlin.verifyNoInteractions
 
 @ExperimentalCoroutinesApi
 class ShareUrlActionCreatorTest {
 
-    @get:Rule
-    val rule = InstantTaskExecutorRule()
-
     @Test
     fun `share url of position of articles`() {
         runBlocking {
-            val dispatcher = Dispatcher()
-            val store = ShareUrlStore(dispatcher, Dispatchers.Unconfined)
-            dispatcher.register(store)
+            val dispatcher = mock<Dispatcher>()
             val article = mock<FavoritableArticle> {
                 on { url } doReturn "aaa"
             }
@@ -35,16 +29,17 @@ class ShareUrlActionCreatorTest {
                     position = 0,
                     items = listOf(ArticleItem.Content(article))
             )
-            assertThat(store.state.value).isEqualTo("aaa")
+            argumentCaptor<ShareUrlAction> {
+                verify(dispatcher).dispatch(capture())
+                assertThat(firstValue.value).isEqualTo("aaa")
+            }
         }
     }
 
     @Test
     fun `when minus positon then return soon`() {
         runBlocking {
-            val dispatcher = Dispatcher()
-            val store = ShareUrlStore(dispatcher, Dispatchers.Unconfined)
-            dispatcher.register(store)
+            val dispatcher = mock<Dispatcher>()
             val article = mock<FavoritableArticle> {
                 on { url } doReturn "aaa"
             }
@@ -54,16 +49,14 @@ class ShareUrlActionCreatorTest {
                     position = -1,
                     items = listOf(ArticleItem.Content(article))
             )
-            assertThat(store.state.value).isNull()
+            verifyNoInteractions(dispatcher)
         }
     }
 
     @Test
     fun `when positon exceeds the article list size then return soon`() {
         runBlocking {
-            val dispatcher = Dispatcher()
-            val store = ShareUrlStore(dispatcher, Dispatchers.Unconfined)
-            dispatcher.register(store)
+            val dispatcher = mock<Dispatcher>()
             val article = mock<FavoritableArticle> {
                 on { url } doReturn "aaa"
             }
@@ -73,7 +66,7 @@ class ShareUrlActionCreatorTest {
                     position = 1,
                     items = listOf(ArticleItem.Content(article))
             )
-            assertThat(store.state.value).isNull()
+            verifyNoInteractions(dispatcher)
         }
     }
 }

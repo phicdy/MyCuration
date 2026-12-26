@@ -18,8 +18,7 @@ import com.phicdy.mycuration.articlelist.ui.ArticleRowUi
 import com.phicdy.mycuration.resource.MyCurationTheme
 
 /**
- * Screenshots of the Compose article row with the same sample data and background as
- * ArticleRowViewScreenshotTest, so that the two images can be compared side by side.
+ * Screenshots of the Compose article row on the window background of the app theme.
  */
 @PreviewTest
 @Preview(name = "Light", widthDp = 360, uiMode = Configuration.UI_MODE_NIGHT_NO)
@@ -48,7 +47,7 @@ internal fun windowBackgroundColor(context: Context): Color {
     return if (drawable is ColorDrawable) Color(drawable.color) else Color.Transparent
 }
 
-// Same values as ArticleRowViewScreenshotTest (2019/01/01 03:00:00 UTC)
+// 2019/01/01 03:00:00 UTC
 private const val SAMPLE_POSTED_DATE: Long = 1546311600000L
 
 private val sampleRows: List<ArticleRowUi.Content> = listOf(
