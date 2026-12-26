@@ -2,13 +2,10 @@ package com.phicdy.mycuration.articlelist.action
 
 import com.phicdy.mycuration.articlelist.ArticleItem
 import com.phicdy.mycuration.articlelist.SelectedArticle
-import com.phicdy.mycuration.articlelist.store.OpenExternalWebBrowserStateStore
-import com.phicdy.mycuration.articlelist.store.OpenInternalWebBrowserStateStore
 import com.phicdy.mycuration.core.Dispatcher
 import com.phicdy.mycuration.entity.Article
 import com.phicdy.mycuration.data.preference.PreferenceHelper
 import com.phicdy.mycuration.entity.FavoritableArticle
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
 import org.assertj.core.api.Assertions.assertThat
@@ -29,10 +26,6 @@ class OpenUrlActionCreatorTest {
             val preferenceHelper = mock<PreferenceHelper> {
                 on { isOpenInternal } doReturn true
             }
-            val store = mock<OpenInternalWebBrowserStateStore> {
-                on { coroutineContext } doReturn Dispatchers.Unconfined
-            }
-            dispatcher.register(store)
             val article = mock<FavoritableArticle> {
                 on { copy(feedTitle = "") } doReturn mock()
                 on { url } doReturn "aaa"
@@ -56,10 +49,6 @@ class OpenUrlActionCreatorTest {
             val preferenceHelper = mock<PreferenceHelper> {
                 on { isOpenInternal } doReturn false
             }
-            val store = mock<OpenExternalWebBrowserStateStore> {
-                on { coroutineContext } doReturn Dispatchers.Unconfined
-            }
-            dispatcher.register(store)
             val article = mock<FavoritableArticle> {
                 on { copy(feedTitle = "") } doReturn mock()
                 on { url } doReturn "aaa"

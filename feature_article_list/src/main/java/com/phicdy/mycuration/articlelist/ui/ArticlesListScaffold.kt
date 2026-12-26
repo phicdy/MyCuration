@@ -48,11 +48,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.phicdy.mycuration.articlelist.R
 
 /**
- * Screen frame of ArticlesListActivity: top app bar with the "All read" and search actions,
- * the FAB that scrolls down and marks articles as read, and a snackbar host.
+ * Screen frame of ArticlesListActivity and FavoriteArticlesListActivity: top app bar with the
+ * "All read" and search actions, the FAB that scrolls down and marks articles as read, and a
+ * snackbar host.
  *
  * The top app bar hides while the content is scrolled down and comes back when it is scrolled
  * up, except while searching.
+ *
+ * @param hidesTopBarOnScroll false to keep the top app bar in place while the content is scrolled
  */
 @Composable
 internal fun ArticlesListScaffold(
@@ -63,12 +66,13 @@ internal fun ArticlesListScaffold(
     onSearch: (query: String) -> Unit,
     onFabClick: () -> Unit,
     modifier: Modifier = Modifier,
+    hidesTopBarOnScroll: Boolean = true,
     searchState: ArticlesListSearchState = rememberArticlesListSearchState(),
     topBarScrollState: TopBarScrollState = rememberTopBarScrollState(),
     content: @Composable (PaddingValues) -> Unit,
 ) {
-    LaunchedEffect(searchState.isSearching) {
-        topBarScrollState.isEnabled = !searchState.isSearching
+    LaunchedEffect(searchState.isSearching, hidesTopBarOnScroll) {
+        topBarScrollState.isEnabled = hidesTopBarOnScroll && !searchState.isSearching
         if (searchState.isSearching) topBarScrollState.show()
     }
     Scaffold(
