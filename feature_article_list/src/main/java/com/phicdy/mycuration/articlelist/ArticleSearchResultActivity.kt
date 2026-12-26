@@ -1,7 +1,5 @@
 package com.phicdy.mycuration.articlelist
 
-import android.app.SearchManager
-import android.content.Intent
 import android.os.Bundle
 import android.view.MenuItem
 import android.view.View
@@ -25,6 +23,7 @@ class ArticleSearchResultActivity : AppCompatActivity() {
     @Inject
     lateinit var adProvider: AdProvider
 
+    // Searches by the query extra of the intent (ArticleListViewModel.SEARCH_QUERY)
     private val viewModel: ArticleListViewModel by viewModels()
 
     // The search result is always shown in a single pane, so no detail pane is needed
@@ -41,17 +40,11 @@ class ArticleSearchResultActivity : AppCompatActivity() {
         val composeView = findViewById<ComposeView>(R.id.compose_article_search_result)
         composeView.applySystemBarInsetsAsPadding(bottom = true)
 
-        val searchQuery = if (intent.action == Intent.ACTION_SEARCH) {
-            intent.getStringExtra(SearchManager.QUERY).orEmpty()
-        } else {
-            null
-        }
         composeView.setContent {
             MyCurationTheme {
                 ArticleListPane(
                     viewModel = viewModel,
                     adProvider = adProvider,
-                    searchQuery = searchQuery,
                     listState = rememberLazyListState(),
                     navigator = navigator,
                 )

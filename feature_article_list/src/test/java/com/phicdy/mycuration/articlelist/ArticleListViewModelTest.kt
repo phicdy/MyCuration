@@ -36,8 +36,10 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
+import org.mockito.kotlin.clearInvocations
 import org.mockito.kotlin.inOrder
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoInteractions
 
@@ -142,25 +144,26 @@ class ArticleListViewModelTest {
         assertReSnapshotAfter { ReadAllArticlesAction(ReadAllArticles(1)) }
 
     @Test
-    fun `when feed ID is not given then all articles are fetched`() = runTest {
-        viewModel.fetchArticles(searchQuery = null)
+    fun `when created without feed ID then all articles are fetched once`() = runTest {
+        // The view model of setUp() has no feed ID
         verify(preferenceHelper).setSearchFeedId(Feed.ALL_FEED_ID)
-        verify(fetchAllArticleListActionCreator).run()
+        verify(fetchAllArticleListActionCreator, times(1)).run()
         verifyNoInteractions(fetchArticleListOfRssActionCreator, searchArticleListActionCreator)
     }
 
     @Test
-    fun `when feed ID is given then articles of the feed are fetched`() = runTest {
-        val viewModel = createViewModel(SavedStateHandle(mapOf(ArticleListViewModel.RSS_ID to 3)))
-        viewModel.fetchArticles(searchQuery = null)
+    fun `when created with feed ID then articles of the feed are fetched`() = runTest {
+        clearFetchInvocations()
+        createViewModel(SavedStateHandle(mapOf(ArticleListViewModel.RSS_ID to 3)))
         verify(preferenceHelper).setSearchFeedId(3)
         verify(fetchArticleListOfRssActionCreator).run(3)
         verifyNoInteractions(fetchAllArticleListActionCreator, searchArticleListActionCreator)
     }
 
     @Test
-    fun `when search query is given then articles are searched`() = runTest {
-        viewModel.fetchArticles(searchQuery = "query")
+    fun `when created with search query then articles are searched`() = runTest {
+        clearFetchInvocations()
+        createViewModel(SavedStateHandle(mapOf(ArticleListViewModel.SEARCH_QUERY to "query")))
         verify(searchArticleListActionCreator).run("query")
         verifyNoInteractions(fetchAllArticleListActionCreator, fetchArticleListOfRssActionCreator)
     }
@@ -232,6 +235,16 @@ class ArticleListViewModelTest {
         val items = fetchArticles()
         viewModel.scrollDownAndMarkAsRead(firstVisibleItemPosition = 0, lastCompletelyVisibleItemPosition = 1)
         verify(scrollActionCreator).run(0, 1, items)
+    }
+
+    /** Forgets the fetch of the view model of setUp(). */
+    private fun clearFetchInvocations() {
+        clearInvocations(
+            preferenceHelper,
+            fetchAllArticleListActionCreator,
+            fetchArticleListOfRssActionCreator,
+            searchArticleListActionCreator,
+        )
     }
 
     private suspend fun fetchArticles(): List<ArticleItem> {

@@ -1,5 +1,6 @@
 package com.phicdy.mycuration.articlelist
 
+import android.app.SearchManager
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -28,8 +29,9 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * Logic of the article list screen. Works with any owner whose [SavedStateHandle] has [RSS_ID],
- * such as an activity (its intent extras).
+ * Logic of the article list screen. Works with any owner whose [SavedStateHandle] has [RSS_ID] or
+ * [SEARCH_QUERY], such as an activity (its intent extras). The articles are fetched once when the
+ * view model is created, so they survive configuration changes.
  *
  * Transitions that need a Context, like opening a browser or the share sheet, and scroll requests
  * are sent to the UI through [interactionEvents] (see [handleInteraction]).
@@ -54,9 +56,14 @@ class ArticleListViewModel @Inject constructor(
 
     companion object {
         const val RSS_ID = "RSS_ID"
+
+        /** Query to search articles by. The same key as the extra of a search intent. */
+        const val SEARCH_QUERY: String = SearchManager.QUERY
     }
 
     private val rssId: Int = savedStateHandle[RSS_ID] ?: Feed.ALL_FEED_ID
+
+    private val searchQuery: String? = savedStateHandle[SEARCH_QUERY]
 
     private val mutableChannel = Channel<Interation>(Channel.UNLIMITED)
     val interactionEvents: Flow<Interation> = mutableChannel.receiveAsFlow()
@@ -79,10 +86,11 @@ class ArticleListViewModel @Inject constructor(
 
     init {
         dispatcher.register(reducer)
+        fetchArticles()
     }
 
     /** Searches articles by [searchQuery] if it is not null, otherwise fetches the articles of the feed. */
-    fun fetchArticles(searchQuery: String?) {
+    private fun fetchArticles() {
         preferenceHelper.setSearchFeedId(rssId)
         viewModelScope.launch {
             when {

@@ -103,7 +103,6 @@ class ArticlesListActivity : AppCompatActivity() {
                                 ArticleListPane(
                                     viewModel = viewModel,
                                     adProvider = adProvider,
-                                    searchQuery = null,
                                     listState = listState,
                                     navigator = navigator,
                                     isTwoPane = isTwoPane,

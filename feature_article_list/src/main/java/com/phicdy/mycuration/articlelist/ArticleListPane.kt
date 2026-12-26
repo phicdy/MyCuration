@@ -9,7 +9,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.flowWithLifecycle
-import androidx.lifecycle.withStarted
 import com.phicdy.mycuration.advertisement.AdProvider
 import com.phicdy.mycuration.articlelist.ui.ArticleListScreen
 import com.phicdy.mycuration.articlelist.ui.animateScrollToShowAtBottom
@@ -22,9 +21,8 @@ import kotlinx.coroutines.isActive
 /**
  * Article list of ArticlesListActivity and ArticleSearchResultActivity: renders
  * [ArticleListScreen] with the state of [viewModel] and passes the transitions it requests, like
- * opening the browser or the share sheet, to [navigator].
+ * opening the browser or the share sheet, to [navigator]. [viewModel] fetches the articles itself.
  *
- * @param searchQuery query to search articles by, or null to show the articles of the feed
  * @param listState state of the list, hoisted so that the host's FAB can read the visible items
  * @param navigator opens, shares and finishes for the host
  * @param isTwoPane whether the host shows the tapped article next to the list
@@ -37,7 +35,6 @@ import kotlinx.coroutines.isActive
 internal fun ArticleListPane(
     viewModel: ArticleListViewModel,
     adProvider: AdProvider,
-    searchQuery: String?,
     listState: LazyListState,
     navigator: ArticleListNavigator,
     isTwoPane: Boolean = false,
@@ -63,12 +60,6 @@ internal fun ArticleListPane(
                 onScroll = { position -> scrollRequests.tryEmit(position) },
             )
         }
-    }
-
-    LaunchedEffect(viewModel, lifecycle) {
-        // Fetch once, when started for the first time
-        lifecycle.withStarted {}
-        viewModel.fetchArticles(searchQuery)
     }
 
     LaunchedEffect(listState) {
