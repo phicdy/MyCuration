@@ -23,6 +23,8 @@
     <string name="title_empty_error">タイトルを入力してください。</string>
     <string name="both_keyword_and_url_empty_error">キーワードと記事URLどちらかを入力してください。</string>
     <string name="no_rss_message">"まずはRSSを登録しましょう！"</string>
+    <string name="last_update_time">最終更新 %1$s</string>
+    <string name="days_since_last_update">%1$d日前</string>
 
     <string name="rss">RSS</string>
     <string name="add_rss">RSS登録</string>
@@ -63,6 +65,8 @@
     <string name="sample_filter_url">URL: http://www.google.com</string>
     <string name="done">done</string>
     <string name="title_select_filter_rss">RSSを選択</string>
+    <string name="select_all">全て選択</string>
+    <string name="deselect_all">全て解除</string>
     <string name="filter_name">フィルター名</string>
     <string name="url">URL: %1$s</string>
     <string name="target_rss">対象RSS</string>
@@ -112,6 +116,8 @@
     <string name="key_add_rss">keyAddRss</string>
     <string name="key_delete_all_articles">keyDeleteAllArticles</string>
     <string name="key_review">keyReview</string>
+    <string name="key_app_version">keyAppVersion</string>
+    <string name="key_git_last_commit">keyGitLastCommit</string>
 
     <string name="all_read">全て既読にする</string>
     <string name="no_article">未読の記事がありません</string>
@@ -121,6 +127,8 @@
     <string name="license_info">ライセンス情報</string>
     <string name="other">その他</string>
     <string name="review_on_google_play">Google Playでレビューする</string>
+    <string name="app_version">バージョン</string>
+    <string name="git_last_commit">Git commit</string>
 
 
     <!-- 記事検索 -->
@@ -161,11 +169,6 @@
     <string name="tutorial_next">次へ</string>
     <string name="tutorial_close">閉じる</string>
 
-    <!-- レビュー -->
-    <string name="review_dialog_title">レビューにご協力お願いします</string>
-    <string name="review_dialog_message">いつもご利用ありがとうございます。よろしければGoogle Playにてレビューをお願い致します。</string>
-    <string name="review">レビューする</string>
-
     <!-- Google Analytics -->
     <string name="ga_not_all_title">個別RSS</string>
     <string name="ga_favorite">お気に入り一覧</string>
@@ -174,10 +177,7 @@
     <string name="tap_add_filter">フィルター追加タップ</string>
     <string name="tap_article_internal">記事を内部ブラウザで開く</string>
     <string name="tap_article_external">記事を外部ブラウザで開く</string>
-    <string name="tap_go_to_google_play">レビュータップ</string>
     <string name="tap_go_to_google_play_from_setting">設定からレビュータップ</string>
-    <string name="cancel_review">レビューキャンセル</string>
-    <string name="show_review_dialog">レビューダイアログ</string>
     <string name="share_article">記事共有</string>
     <string name="read_all_articles">記事全既読</string>
     <string name="scroll_article_list">記事リストをスクロール</string>

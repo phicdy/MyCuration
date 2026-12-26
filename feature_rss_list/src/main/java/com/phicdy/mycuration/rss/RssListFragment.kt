@@ -24,19 +24,29 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.AlertDialog
 import androidx.compose.material.CircularProgressIndicator
+import androidx.compose.material.ContentAlpha
 import androidx.compose.material.Divider
 import androidx.compose.material.DropdownMenu
 import androidx.compose.material.DropdownMenuItem
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.OutlinedTextField
+import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import androidx.compose.material.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
@@ -58,11 +68,14 @@ import com.google.accompanist.swiperefresh.SwipeRefresh
 import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
 import com.phicdy.mycuration.articlelist.ArticlesListActivity
 import com.phicdy.mycuration.articlelist.FavoriteArticlesListActivity
+import com.phicdy.mycuration.data.preference.PreferenceHelper
 import com.phicdy.mycuration.entity.RssListMode
 import com.phicdy.mycuration.entity.RssUpdateIntervalCheckDate
 import com.phicdy.mycuration.resource.MyCurationTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
+import java.time.Instant
+import java.time.ZonedDateTime
 import java.util.Date
 import javax.inject.Inject
 
@@ -112,6 +125,9 @@ class RssListFragment : Fragment() {
     @Inject
     lateinit var newRssTitleChangeActionCreator: NewRssTitleChangeActionCreator
 
+    /** Shown at the top of the list, null if the RSS has never been updated */
+    private var lastUpdateTime: String? by mutableStateOf(null)
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -122,6 +138,7 @@ class RssListFragment : Fragment() {
                 MyCurationTheme {
                     RssListScreen(
                         store = rssListStateStore,
+                        lastUpdateTime = lastUpdateTime,
                         onRefresh = {
                             lifecycleScope.launch {
                                 updateAllRssListActionCreator.run()
@@ -231,6 +248,25 @@ class RssListFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             fetchAllRssListActionCreator.run(RssListMode.UNREAD_ONLY)
         }
+        rssListStateStore.state.observe(viewLifecycleOwner) { state ->
+            if (!state.isRefreshing) showLastUpdateTime()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Also shows the update in background and the change of the date while away
+        showLastUpdateTime()
+    }
+
+    private fun showLastUpdateTime() {
+        val lastUpdateDate = PreferenceHelper.lastUpdateDate
+        lastUpdateTime = if (lastUpdateDate == 0L) {
+            null
+        } else {
+            val formattedTime = LastUpdateTimeFormatter.format(Instant.ofEpochMilli(lastUpdateDate), ZonedDateTime.now())
+            getString(com.phicdy.mycuration.resource.R.string.last_update_time, formattedTime)
+        }
     }
 
     private fun changeRssListMode() {
@@ -253,6 +289,7 @@ class RssListFragment : Fragment() {
 @Composable
 fun RssListScreen(
     store: RSSListStateStore,
+    lastUpdateTime: String? = null,
     onRefresh: () -> Unit = {},
     onHeaderClicked: () -> Unit = {},
     onRssClicked: (Int) -> Unit = {},
@@ -275,6 +312,7 @@ fun RssListScreen(
     val value = store.state.observeAsState().value ?: return
     RssListScreen(
         items = value.item,
+        lastUpdateTime = lastUpdateTime,
         isInitializing = value.isInitializing,
         isRefreshing = value.isRefreshing,
         messageList = value.messageList,
@@ -306,6 +344,7 @@ fun RssListScreen(
 @Composable
 fun RssListScreen(
     items: List<RssListItem> = emptyList(),
+    lastUpdateTime: String? = null,
     isInitializing: Boolean,
     isRefreshing: Boolean,
     messageList: List<RssListMessage> = emptyList(),
@@ -367,6 +406,7 @@ fun RssListScreen(
                 isRefreshing = isRefreshing,
                 onRefresh = onRefresh,
                 items = items,
+                lastUpdateTime = lastUpdateTime,
                 showDropdownMenuId = showDropdownMenuId,
                 onHeaderClicked = onHeaderClicked,
                 onRssClicked = onRssClicked,
@@ -441,6 +481,7 @@ fun SwipeRefreshRssList(
     isRefreshing: Boolean,
     onRefresh: () -> Unit = {},
     items: List<RssListItem> = emptyList(),
+    lastUpdateTime: String? = null,
     showDropdownMenuId: Int?,
     onHeaderClicked: () -> Unit = {},
     onRssClicked: (Int) -> Unit = {},
@@ -457,6 +498,9 @@ fun SwipeRefreshRssList(
         modifier = modifier
     ) {
         LazyColumn(modifier = Modifier.fillMaxSize()) {
+            if (lastUpdateTime != null) {
+                item { LastUpdateTimeCaption(lastUpdateTime = lastUpdateTime) }
+            }
             items(items) { item ->
                 when (item) {
                     is RssListItem.All -> AllRssHeader(
@@ -468,6 +512,7 @@ fun SwipeRefreshRssList(
                         id = item.rssId,
                         title = item.rssTitle,
                         unreadCount = item.unreadCount,
+                        staleDays = item.staleDays,
                         onRssClicked = onRssClicked,
                         onRssLongClicked = onRssLongClicked,
                         showDropdownMenu = item.rssId == showDropdownMenuId,
@@ -488,6 +533,18 @@ fun SwipeRefreshRssList(
             }
         }
     }
+}
+
+@Composable
+fun LastUpdateTimeCaption(lastUpdateTime: String) {
+    Text(
+        text = lastUpdateTime,
+        color = MaterialTheme.colors.onSurface.copy(alpha = ContentAlpha.medium),
+        fontSize = 12.sp,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, top = 8.dp, end = 16.dp)
+    )
 }
 
 @Composable
@@ -536,6 +593,7 @@ fun RssContent(
     @DrawableRes iconDrawable: Int = com.phicdy.mycuration.resource.R.drawable.ic_rss,
     title: String,
     unreadCount: Int,
+    staleDays: Long? = null,
     onRssClicked: (Int) -> Unit = {},
     onRssLongClicked: (Int) -> Unit = {},
     showDropdownMenu: Boolean,
@@ -569,6 +627,17 @@ fun RssContent(
                         .weight(1f)
                         .padding(end = 8.dp)
                 )
+                if (staleDays != null) {
+                    Text(
+                        text = stringResource(
+                            id = com.phicdy.mycuration.resource.R.string.days_since_last_update,
+                            staleDays
+                        ),
+                        color = MaterialTheme.colors.onSurface.copy(alpha = ContentAlpha.medium),
+                        fontSize = 12.sp,
+                        modifier = Modifier.padding(end = 8.dp)
+                    )
+                }
                 RssListText(
                     text = unreadCount.toString(),
                     fontSize = 16.sp,
@@ -684,11 +753,16 @@ fun EditRssTitleAlertDialog(
     onCancelEditRssTitleClicked: () -> Unit = {},
     onNewRssTitleChanged: (String) -> Unit = {}
 ) {
+    val titleFieldState = rememberTextFieldState(title)
+    val currentOnNewRssTitleChanged by rememberUpdatedState(onNewRssTitleChanged)
+    LaunchedEffect(titleFieldState) {
+        snapshotFlow { titleFieldState.text.toString() }.collect { currentOnNewRssTitleChanged(it) }
+    }
     AlertDialog(
         onDismissRequest = { onDismissEditRssTitleDialog() },
         confirmButton = {
             TextButton(
-                onClick = { onEditRssTitleClicked(title, rssId) },
+                onClick = { onEditRssTitleClicked(titleFieldState.text.toString(), rssId) },
             ) {
                 Text(text = stringResource(id = R.string.save))
             }
@@ -711,10 +785,9 @@ fun EditRssTitleAlertDialog(
                 ) {
                     Text(text = stringResource(id = R.string.new_title))
                     OutlinedTextField(
-                        value = title,
-                        onValueChange = onNewRssTitleChanged,
+                        state = titleFieldState,
                         modifier = Modifier.padding(start = 8.dp),
-                        maxLines = 1
+                        lineLimits = TextFieldLineLimits.SingleLine,
                     )
                 }
             }
@@ -785,6 +858,26 @@ fun PreviewFavorite() {
 fun PreviewRssContent() {
     MyCurationTheme {
         RssContent(id = 0, title = "title", unreadCount = 10, showDropdownMenu = true)
+    }
+}
+
+@Preview(name = "Stale RSS Content in dark", uiMode = UI_MODE_NIGHT_YES)
+@Preview(name = "Stale RSS Content in light", uiMode = UI_MODE_NIGHT_NO)
+@Composable
+fun PreviewStaleRssContent() {
+    MyCurationTheme {
+        RssContent(id = 0, title = "title", unreadCount = 10, staleDays = 3, showDropdownMenu = false)
+    }
+}
+
+@Preview(name = "Last update time in dark", uiMode = UI_MODE_NIGHT_YES)
+@Preview(name = "Last update time in light", uiMode = UI_MODE_NIGHT_NO)
+@Composable
+fun PreviewLastUpdateTimeCaption() {
+    MyCurationTheme {
+        Surface {
+            LastUpdateTimeCaption(lastUpdateTime = "最終更新 12:34")
+        }
     }
 }
 

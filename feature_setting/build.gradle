@@ -1,11 +1,49 @@
+import javax.inject.Inject
+import org.gradle.api.provider.ValueSource
+import org.gradle.api.provider.ValueSourceParameters
+import org.gradle.process.ExecOperations
+
 plugins {
     id 'com.android.library'
     alias(libs.plugins.google.ksp)
     id 'dagger.hilt.android.plugin'
 }
 
+// Returns the short hash and subject of HEAD, or "unknown" when git or the repository is not available
+abstract class GitLastCommitValueSource implements ValueSource<String, ValueSourceParameters.None> {
+    @Inject
+    abstract ExecOperations getExecOperations()
+
+    @Override
+    String obtain() {
+        try {
+            def output = new ByteArrayOutputStream()
+            def result = execOperations.exec { spec ->
+                spec.commandLine('git', 'log', '-1', '--format=%h %s')
+                spec.standardOutput = output
+                spec.errorOutput = OutputStream.nullOutputStream()
+                spec.ignoreExitValue = true
+            }
+            def commit = output.toString('UTF-8').trim()
+            return result.exitValue == 0 && commit ? commit : "unknown"
+        } catch (Exception ignored) {
+            return "unknown"
+        }
+    }
+}
+
 android {
+    defaultConfig {
+        buildConfigField "String", "APP_VERSION_NAME", "\"${rootProject.ext.appVersionName}\""
+        buildConfigField "String", "GIT_LAST_COMMIT", "\"\""
+    }
     buildTypes {
+        debug {
+            def gitLastCommit = providers.of(GitLastCommitValueSource) {}.get()
+            // Escape the commit subject so that it is a valid Java string literal
+            def escapedGitLastCommit = gitLastCommit.replace('\\', '\\\\').replace('"', '\\"')
+            buildConfigField "String", "GIT_LAST_COMMIT", "\"$escapedGitLastCommit\""
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'

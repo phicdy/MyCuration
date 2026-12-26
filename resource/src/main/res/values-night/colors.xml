@@ -1,6 +1,5 @@
 <resources>
     <color name="primary">#ffffff</color>
-    <color name="primary_dark">#000000</color>
     <color name="accent">#388e3c</color>
     <color name="color_secondary">#ffffff</color>
 

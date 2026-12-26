@@ -15,7 +15,6 @@ abstract class UiTest {
 
     internal fun setup(activity: Activity) {
         PreferenceHelper.setUp(activity)
-        PreferenceHelper.setReviewed()
         deleteAllData()
     }
 

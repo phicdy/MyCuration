@@ -20,7 +20,6 @@ object PreferenceHelper {
     private const val KEY_LAUNCH_TAB = "launchTab"
     private const val KEY_LAST_UPDATE_DATE = "lastUpdateDate"
     private const val KEY_REVIEW_COUNT = "reviewCount"
-    private const val KEY_REVIEWED = "reviewed"
 
     const val SWIPE_RIGHT_TO_LEFT = 0
     const val SWIPE_LEFT_TO_RIGHT = 1
@@ -136,14 +135,6 @@ object PreferenceHelper {
 
     fun resetReviewCount() {
         pref.put(KEY_REVIEW_COUNT, DEFAULT_REVIEW_COUNT)
-    }
-
-    fun isReviewed(): Boolean = if (pref.contains(KEY_REVIEWED)) {
-        pref.getBoolean(KEY_REVIEWED, false)
-    } else false
-
-    fun setReviewed() {
-        pref.put(KEY_REVIEWED, true)
     }
 
     private fun SharedPreferences.put(key: String, value: Int) {

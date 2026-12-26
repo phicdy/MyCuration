@@ -61,7 +61,7 @@ import java.util.Locale
 
 /*
  * Compose versions of the article list row (R.layout.articles_list) and the empty view of
- * R.layout.fragment_articles_list, used by ArticlesListFragment.
+ * R.layout.fragment_articles_list, used by ArticleListScreen.
  */
 
 /**

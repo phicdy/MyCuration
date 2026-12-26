@@ -12,10 +12,10 @@ import com.phicdy.mycuration.repository.Database
 import app.cash.sqldelight.driver.android.AndroidSqliteDriver
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
-import okhttp3.mockwebserver.Dispatcher
-import okhttp3.mockwebserver.MockResponse
-import okhttp3.mockwebserver.MockWebServer
-import okhttp3.mockwebserver.RecordedRequest
+import mockwebserver3.Dispatcher
+import mockwebserver3.MockResponse
+import mockwebserver3.RecordedRequest
+import mockwebserver3.junit4.MockWebServerRule
 import okio.Buffer
 import okio.GzipSink
 import okio.buffer
@@ -34,7 +34,9 @@ class RssParserTest {
     var coroutineTestRule = CoroutineTestRule()
 
     @get:Rule
-    val server = MockWebServer()
+    val serverRule = MockWebServerRule()
+
+    private val server = serverRule.server
 
     private val callback = object : RssParseExecutor.RssParseCallback {
         override fun succeeded(rssUrl: String) {}
@@ -343,23 +345,25 @@ class RssParserTest {
         val responses = mapOf(*routes)
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse =
-                responses[request.path] ?: MockResponse().setResponseCode(404)
+                responses[request.target] ?: MockResponse(code = 404)
         }
     }
 
     private fun feed(xml: String): MockResponse =
-        MockResponse().setHeader("Content-Type", XML_CONTENT_TYPE).setBody(xml)
+        MockResponse.Builder().setHeader("Content-Type", XML_CONTENT_TYPE).body(xml).build()
 
     private fun gzipFeed(xml: String): MockResponse =
-        MockResponse()
+        MockResponse.Builder()
             .setHeader("Content-Type", XML_CONTENT_TYPE)
             .setHeader("Content-Encoding", "gzip")
-            .setBody(Buffer().apply { GzipSink(this).buffer().use { it.writeUtf8(xml) } })
+            .body(Buffer().apply { GzipSink(this).buffer().use { it.writeUtf8(xml) } })
+            .build()
 
     private fun page(head: String): MockResponse =
-        MockResponse()
+        MockResponse.Builder()
             .setHeader("Content-Type", "text/html; charset=utf-8")
-            .setBody("<html><head>$head</head><body></body></html>")
+            .body("<html><head>$head</head><body></body></html>")
+            .build()
 
     private fun rssLink(href: String): String =
         """<link rel="alternate" type="application/rss+xml" title="feed" href="$href">"""

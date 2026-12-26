@@ -39,10 +39,17 @@ class NetworkTaskManager(
         try {
             val request = Request.Builder().url(feed.url).build()
             val response = client.newCall(request).execute()
-            val inputStream = response.body?.byteStream() ?: return@withContext feed
+            val inputStream = response.body.byteStream()
             val articles = parser.parseArticlesFromRss(inputStream)
+            // The parser returns an empty list for a broken feed instead of throwing
+            if (response.isSuccessful && articles.isNotEmpty()) {
+                feed.lastUpdated = System.currentTimeMillis()
+                rssRepository.saveLastUpdated(feed.id, feed.lastUpdated)
+            }
             val storedUrlList = articleRepository.getStoredUrlListIn(articles)
             val newArticleList = articles.filter { it.url !in storedUrlList }
+                // The same URL can appear more than once in one feed
+                .distinctBy { it.url }
                 .map { it.copy(feedId = feed.id) }
             if (newArticleList.isEmpty()) {
                 val size = articleRepository.getUnreadArticleCount(feed.id)

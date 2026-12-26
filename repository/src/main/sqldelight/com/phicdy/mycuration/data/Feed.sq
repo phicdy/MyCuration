@@ -5,7 +5,9 @@ CREATE TABLE feeds (
     format TEXT NOT NULL,
     siteUrl TEXT NOT NULL,
     iconPath TEXT NOT NULL,
-    unreadArticle INTEGER NOT NULL
+    unreadArticle INTEGER NOT NULL,
+    -- Time in milliseconds of the last successful fetch, 0 if never fetched successfully
+    lastUpdated INTEGER NOT NULL DEFAULT 0
 );
 
 insert:
@@ -47,6 +49,11 @@ WHERE _id = ?;
 updateUnreadArticle:
 UPDATE feeds
 SET unreadArticle = ?
+WHERE _id = ?;
+
+updateLastUpdated:
+UPDATE feeds
+SET lastUpdated = ?
 WHERE _id = ?;
 
 updateIconPath:

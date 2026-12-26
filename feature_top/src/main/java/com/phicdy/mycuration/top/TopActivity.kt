@@ -3,7 +3,6 @@ package com.phicdy.mycuration.top
 import android.app.SearchManager
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -19,10 +18,10 @@ import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -64,10 +63,10 @@ class TopActivity :
     lateinit var initializeTopActionCreator: InitializeTopActionCreator
 
     @Inject
-    lateinit var checkReviewRequestActionCreator: CheckReviewRequestActionCreator
+    lateinit var reviewRequestPolicy: ReviewRequestPolicy
 
     @Inject
-    lateinit var closeRateDialogActionCreator: CloseRateDialogActionCreator
+    lateinit var inAppReviewRequester: InAppReviewRequester
 
     @Inject
     lateinit var helper: PreferenceHelper
@@ -106,6 +105,7 @@ class TopActivity :
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         WindowCompat.enableEdgeToEdge(window)
         setContentView(R.layout.activity_top)
@@ -128,12 +128,6 @@ class TopActivity :
         lifecycleScope.launch {
             initializeTopActionCreator.run()
         }
-
-        topStateStore.state.observe(this) { state ->
-            if (state.showRateDialog) {
-                showRateDialog()
-            }
-        }
         onBackPressedDispatcher.addCallback(onBackPressedCallback)
     }
 
@@ -146,7 +140,7 @@ class TopActivity :
 
     private fun initViewPager() {
         navigationView = findViewById(R.id.navigation)
-        navigationView.setOnNavigationItemSelectedListener { item ->
+        navigationView.setOnItemSelectedListener { item ->
             replaceFragmentWith(item.itemId)
             true
         }
@@ -333,13 +327,22 @@ class TopActivity :
         llAddFilter.startAnimation(fadeOutFilter)
     }
 
+    /**
+     * Called when the user comes back to the top screen, e.g. after reading articles.
+     * The in-app review is requested here instead of at app start.
+     */
+    override fun onRestart() {
+        super.onRestart()
+        if (!reviewRequestPolicy.countAndCheckShouldRequest()) return
+        lifecycleScope.launch {
+            inAppReviewRequester.requestReview(this@TopActivity)
+        }
+    }
+
     override fun onResume() {
         super.onResume()
-        lifecycleScope.launch {
-            checkReviewRequestActionCreator.run()
-        }
         closeSearchView()
-        navigationView.setOnNavigationItemReselectedListener { }
+        navigationView.setOnItemReselectedListener { }
         changeTheme()
     }
 
@@ -468,34 +471,6 @@ class TopActivity :
                 R.id.navigation_curation
 
             PreferenceHelper.LAUNCH_RSS -> navigationView.selectedItemId = R.id.navigation_rss
-        }
-    }
-
-    private fun showRateDialog() {
-        TrackerHelper.sendUiEvent(getString(R.string.show_review_dialog))
-        AlertDialog.Builder(this)
-            .setTitle(R.string.review_dialog_title)
-            .setMessage(R.string.review_dialog_message)
-            .setPositiveButton(R.string.review) { _, _ ->
-                helper.setReviewed()
-                goToGooglePlay()
-            }
-            .setNegativeButton(R.string.cancel) { _, _ ->
-                TrackerHelper.sendButtonEvent(getString(R.string.cancel_review))
-                helper.resetReviewCount()
-                lifecycleScope.launch {
-                    closeRateDialogActionCreator.run()
-                }
-            }
-            .show()
-    }
-
-    private fun goToGooglePlay() {
-        TrackerHelper.sendButtonEvent(getString(R.string.tap_go_to_google_play))
-        try {
-            val uri = Uri.parse("market://details?id=$packageName")
-            startActivity(Intent(Intent.ACTION_VIEW, uri))
-        } catch (e: Exception) {
         }
     }
 }

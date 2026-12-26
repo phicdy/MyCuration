@@ -14,6 +14,8 @@ import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
 
+private const val MAX_URLS_PER_QUERY = 500
+
 @Singleton
 class ArticleRepository @Inject constructor(
     private val database: Database,
@@ -152,12 +154,17 @@ class ArticleRepository @Inject constructor(
     /**
      * Get article URLs that were stored in database from argument articles
      *
+     * URLs are queried in chunks to stay under SQLite's limit of bound parameters (999 on older
+     * versions). Otherwise the query fails for large feeds and every article is stored again.
      */
     suspend fun getStoredUrlListIn(articles: List<Article>): List<String> =
         withContext(coroutineDispatcherProvider.io()) {
             try {
                 return@withContext database.articleQueries.transactionWithResult<List<String>> {
-                    database.articleQueries.getAllInUrl(articles.map { it.url }).executeAsList()
+                    articles.map { it.url }
+                        .distinct()
+                        .chunked(MAX_URLS_PER_QUERY)
+                        .flatMap { database.articleQueries.getAllInUrl(it).executeAsList() }
                 }
             } catch (e: SQLException) {
                 e.printStackTrace()

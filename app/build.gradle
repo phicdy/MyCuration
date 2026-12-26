@@ -75,8 +75,25 @@ android {
     }
 
     buildFeatures {
-        viewBinding true
         buildConfig true
+    }
+
+    testOptions {
+        animationsDisabled = true
+        managedDevices {
+            localDevices {
+                // Run with ./gradlew :app:pixel6Api30DebugAndroidTest
+                create("pixel6Api30") {
+                    device = "Pixel 6"
+                    sdkVersion = 30
+                    // Automated Test Device image, optimized for instrumented tests
+                    systemImageSource = "aosp-atd"
+                    // Match the x86_64 emulator used before instead of the 32-bit default
+                    require64Bit = true
+                    testedAbi = "x86_64"
+                }
+            }
+        }
     }
     packaging {
         resources {
@@ -136,7 +153,7 @@ dependencies {
     implementation libs.appcompat
     implementation libs.work
     implementation libs.material
-    implementation libs.constraintlayout
+    implementation libs.core.splashscreen
     implementation libs.preference
 
     implementation libs.coroutines.core
@@ -151,6 +168,7 @@ dependencies {
     implementation 'com.google.firebase:firebase-crashlytics'
 
     implementation libs.retrofit
+    implementation libs.okhttp
 
     implementation libs.dagger.hilt
     ksp libs.dagger.hilt.compiler

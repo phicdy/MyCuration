@@ -38,6 +38,7 @@ dependencies {
     implementation libs.material
     implementation libs.activity
     implementation libs.core
+    implementation libs.core.splashscreen
     implementation libs.constraintlayout
 
     implementation libs.coroutines.core
@@ -47,4 +48,8 @@ dependencies {
     ksp libs.dagger.hilt.compiler
 
     implementation libs.materialshowcaseview
+
+    implementation libs.play.review
+    implementation libs.play.review.ktx
+    implementation libs.timber
 }

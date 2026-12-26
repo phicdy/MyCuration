@@ -1,0 +1,4 @@
+ALTER TABLE feeds ADD COLUMN lastUpdated INTEGER NOT NULL DEFAULT 0;
+-- Start counting from the upgrade, so that existing feeds don't look stale until the next update
+UPDATE feeds
+SET lastUpdated = CAST(strftime('%s', 'now') AS INTEGER) * 1000;

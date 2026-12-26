@@ -8,7 +8,7 @@ buildscript {
     }
     dependencies {
         classpath libs.gradle
-        classpath 'com.google.gms:google-services:4.5.0'
+        classpath 'com.google.gms:google-services:4.6.0'
         classpath 'com.google.firebase:firebase-crashlytics-gradle:3.0.8'
         classpath libs.dagger.hilt.gradle
         classpath libs.sqldelight.gradle
@@ -38,6 +38,9 @@ allprojects {
     }
 }
 
+// Shared with feature_setting, which shows it in the settings screen
+ext.appVersionName = "1.13.0"
+
 subprojects {
     if (name == 'app') {
         apply plugin: 'com.android.application'
@@ -55,7 +58,11 @@ subprojects {
     }
 
     android {
-        compileSdk 37
+        compileSdk {
+            version = release(37) {
+                minorApiLevel = 1
+            }
+        }
 
         defaultConfig {
             minSdk 28
@@ -64,7 +71,7 @@ subprojects {
                 targetSdk 36
             }
             if (project.name == 'app') {
-                versionName "1.13.0"
+                versionName rootProject.ext.appVersionName
                 versionCode 63
             }
         }
@@ -102,7 +109,7 @@ subprojects {
             implementation 'androidx.compose.material:material-icons-core'
             implementation 'androidx.compose.runtime:runtime-livedata'
 
-            implementation 'androidx.activity:activity-compose:1.13.0'
+            implementation 'androidx.activity:activity-compose:1.13.1'
             implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1'
 
             testImplementation libs.junit
