@@ -6,9 +6,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.phicdy.mycuration.articlelist.action.FetchAllArticleListActionCreator
 import com.phicdy.mycuration.articlelist.action.FetchArticleListOfRssActionCreator
+import com.phicdy.mycuration.articlelist.action.FetchFavoriteArticleListActionCreator
 import com.phicdy.mycuration.articlelist.action.FinishStateActionCreator
 import com.phicdy.mycuration.articlelist.action.OpenUrlActionCreator
 import com.phicdy.mycuration.articlelist.action.ReadAllArticlesActionCreator
+import com.phicdy.mycuration.articlelist.action.ReadAllFavoriteArticlesActionCreator
 import com.phicdy.mycuration.articlelist.action.ReadArticleActionCreator
 import com.phicdy.mycuration.articlelist.action.ScrollActionCreator
 import com.phicdy.mycuration.articlelist.action.SearchArticleListActionCreator
@@ -16,6 +18,7 @@ import com.phicdy.mycuration.articlelist.action.ShareUrlActionCreator
 import com.phicdy.mycuration.articlelist.action.SwipeActionCreator
 import com.phicdy.mycuration.articlelist.action.UpdateFavoriteStatusActionCreator
 import com.phicdy.mycuration.articlelist.ui.ArticleListUiState
+import com.phicdy.mycuration.articlelist.ui.toUiState
 import com.phicdy.mycuration.core.Dispatcher
 import com.phicdy.mycuration.data.preference.PreferenceHelper
 import com.phicdy.mycuration.entity.Feed
@@ -29,9 +32,10 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * Logic of the article list screen. Works with any owner whose [SavedStateHandle] has [RSS_ID] or
- * [SEARCH_QUERY], such as an activity (its intent extras). The articles are fetched once when the
- * view model is created, so they survive configuration changes.
+ * Logic of the article list screen. Works with any owner whose [SavedStateHandle] has [RSS_ID],
+ * [SEARCH_QUERY] or [IS_FAVORITE], such as an activity (its intent extras). The
+ * articles are fetched once when the view model is created, so they survive configuration
+ * changes.
  *
  * Transitions that need a Context, like opening a browser or the share sheet, and scroll requests
  * are sent to the UI through [interactionEvents] (see [handleInteraction]).
@@ -42,10 +46,12 @@ class ArticleListViewModel @Inject constructor(
         private val fetchArticleListOfRssActionCreator: FetchArticleListOfRssActionCreator,
         private val fetchAllArticleListActionCreator: FetchAllArticleListActionCreator,
         private val searchArticleListActionCreator: SearchArticleListActionCreator,
+        private val fetchFavoriteArticleListActionCreator: FetchFavoriteArticleListActionCreator,
         private val updateFavoriteStatusActionCreator: UpdateFavoriteStatusActionCreator,
         private val finishStateActionCreator: FinishStateActionCreator,
         private val swipeActionCreator: SwipeActionCreator,
         private val readAllArticlesActionCreator: ReadAllArticlesActionCreator,
+        private val readAllFavoriteArticlesActionCreator: ReadAllFavoriteArticlesActionCreator,
         private val readArticleActionCreator: ReadArticleActionCreator,
         private val openUrlActionCreator: OpenUrlActionCreator,
         private val shareUrlActionCreator: ShareUrlActionCreator,
@@ -59,11 +65,16 @@ class ArticleListViewModel @Inject constructor(
 
         /** Query to search articles by. The same key as the extra of a search intent. */
         const val SEARCH_QUERY: String = SearchManager.QUERY
+
+        /** Whether to show the favorite articles of all feeds. */
+        const val IS_FAVORITE = "IS_FAVORITE"
     }
 
     private val rssId: Int = savedStateHandle[RSS_ID] ?: Feed.ALL_FEED_ID
 
     private val searchQuery: String? = savedStateHandle[SEARCH_QUERY]
+
+    private val isFavorite: Boolean = savedStateHandle[IS_FAVORITE] ?: false
 
     private val mutableChannel = Channel<Interation>(Channel.UNLIMITED)
     val interactionEvents: Flow<Interation> = mutableChannel.receiveAsFlow()
@@ -89,8 +100,15 @@ class ArticleListViewModel @Inject constructor(
         fetchArticles()
     }
 
-    /** Searches articles by [searchQuery] if it is not null, otherwise fetches the articles of the feed. */
+    /**
+     * Fetches the favorite articles if [isFavorite], searches articles by [searchQuery] if it is
+     * not null, otherwise fetches the articles of the feed.
+     */
     private fun fetchArticles() {
+        if (isFavorite) {
+            viewModelScope.launch { fetchFavoriteArticleListActionCreator.run() }
+            return
+        }
         preferenceHelper.setSearchFeedId(rssId)
         viewModelScope.launch {
             when {
@@ -133,9 +151,21 @@ class ArticleListViewModel @Inject constructor(
         }
     }
 
-    /** Marks all articles as read and then finishes the screen if the setting allows it. */
+    /**
+     * Marks all articles as read and then finishes the screen if the setting allows it. The
+     * favorites stay open.
+     */
     fun markAllAsRead(isTwoPane: Boolean) {
         val articles = currentArticles
+        if (isFavorite) {
+            viewModelScope.launch {
+                readAllFavoriteArticlesActionCreator.run(articles)
+                // The action creator updates the status of the articles in place and dispatches no
+                // action for the list, so refresh the rows here
+                mutableUiState.value = mutableBinding.value.toUiState()
+            }
+            return
+        }
         viewModelScope.launch {
             readAllArticlesActionCreator.run(rssId, articles)
             // The action creator updates the status of the articles in place

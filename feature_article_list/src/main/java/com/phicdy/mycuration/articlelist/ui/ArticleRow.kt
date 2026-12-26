@@ -60,12 +60,11 @@ import java.util.Date
 import java.util.Locale
 
 /*
- * Compose versions of the article list row (R.layout.articles_list) and the empty view of
- * R.layout.fragment_articles_list, used by ArticleListScreen.
+ * The article list row and the empty view, used by ArticleListScreen.
  */
 
 /**
- * Compose version of R.layout.articles_list.
+ * Row of an article: title, feed, URL, posted date, Hatena point and favorite button.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -220,7 +219,7 @@ private fun bindFeedIcon(imageView: ImageView, iconPath: String?) {
 }
 
 /**
- * Same as the TextView in R.layout.fragment_articles_list: full width, centered in the parent,
+ * Text shown instead of an empty list: full width, centered in the parent,
  * default text appearance (14sp) and the theme text color.
  */
 @Composable
