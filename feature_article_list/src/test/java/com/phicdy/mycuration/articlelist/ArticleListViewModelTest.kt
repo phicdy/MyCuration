@@ -5,10 +5,12 @@ import com.phicdy.action.articlelist.ReadAllArticlesAction
 import com.phicdy.mycuration.articlelist.action.FetchAllArticleListActionCreator
 import com.phicdy.mycuration.articlelist.action.FetchArticleAction
 import com.phicdy.mycuration.articlelist.action.FetchArticleListOfRssActionCreator
+import com.phicdy.mycuration.articlelist.action.FetchCuratedArticleListActionCreator
 import com.phicdy.mycuration.articlelist.action.FetchFavoriteArticleListActionCreator
 import com.phicdy.mycuration.articlelist.action.FinishStateActionCreator
 import com.phicdy.mycuration.articlelist.action.OpenUrlActionCreator
 import com.phicdy.mycuration.articlelist.action.ReadAllArticlesActionCreator
+import com.phicdy.mycuration.articlelist.action.ReadAllCuratedArticlesActionCreator
 import com.phicdy.mycuration.articlelist.action.ReadAllFavoriteArticlesActionCreator
 import com.phicdy.mycuration.articlelist.action.ReadArticleActionCreator
 import com.phicdy.mycuration.articlelist.action.ReadArticlePositionAction
@@ -55,11 +57,13 @@ class ArticleListViewModelTest {
     private val fetchAllArticleListActionCreator = mock<FetchAllArticleListActionCreator>()
     private val searchArticleListActionCreator = mock<SearchArticleListActionCreator>()
     private val fetchFavoriteArticleListActionCreator = mock<FetchFavoriteArticleListActionCreator>()
+    private val fetchCuratedArticleListActionCreator = mock<FetchCuratedArticleListActionCreator>()
     private val updateFavoriteStatusActionCreator = mock<UpdateFavoriteStatusActionCreator>()
     private val finishStateActionCreator = mock<FinishStateActionCreator>()
     private val swipeActionCreator = mock<SwipeActionCreator>()
     private val readAllArticlesActionCreator = mock<ReadAllArticlesActionCreator>()
     private val readAllFavoriteArticlesActionCreator = mock<ReadAllFavoriteArticlesActionCreator>()
+    private val readAllCuratedArticlesActionCreator = mock<ReadAllCuratedArticlesActionCreator>()
     private val readArticleActionCreator = mock<ReadArticleActionCreator>()
     private val openUrlActionCreator = mock<OpenUrlActionCreator>()
     private val shareUrlActionCreator = mock<ShareUrlActionCreator>()
@@ -79,11 +83,13 @@ class ArticleListViewModelTest {
         fetchAllArticleListActionCreator = fetchAllArticleListActionCreator,
         searchArticleListActionCreator = searchArticleListActionCreator,
         fetchFavoriteArticleListActionCreator = fetchFavoriteArticleListActionCreator,
+        fetchCuratedArticleListActionCreator = fetchCuratedArticleListActionCreator,
         updateFavoriteStatusActionCreator = updateFavoriteStatusActionCreator,
         finishStateActionCreator = finishStateActionCreator,
         swipeActionCreator = swipeActionCreator,
         readAllArticlesActionCreator = readAllArticlesActionCreator,
         readAllFavoriteArticlesActionCreator = readAllFavoriteArticlesActionCreator,
+        readAllCuratedArticlesActionCreator = readAllCuratedArticlesActionCreator,
         readArticleActionCreator = readArticleActionCreator,
         openUrlActionCreator = openUrlActionCreator,
         shareUrlActionCreator = shareUrlActionCreator,
@@ -204,6 +210,38 @@ class ArticleListViewModelTest {
         verify(readAllFavoriteArticlesActionCreator).run(items)
         assertThat(readFlags()).containsExactly(true, true)
         verifyNoInteractions(readAllArticlesActionCreator, finishStateActionCreator)
+    }
+
+    @Test
+    fun `when created with curation ID then articles of the curation are fetched without changing search feed`() = runTest {
+        clearFetchInvocations()
+        createViewModel(SavedStateHandle(mapOf(ArticleListViewModel.CURATION_ID to 5)))
+        verify(fetchCuratedArticleListActionCreator, times(1)).run(5)
+        verifyNoInteractions(
+            preferenceHelper,
+            fetchAllArticleListActionCreator,
+            fetchArticleListOfRssActionCreator,
+            searchArticleListActionCreator,
+            fetchFavoriteArticleListActionCreator,
+        )
+    }
+
+    @Test
+    fun `when all curated articles are marked as read then rows are refreshed and finish state is checked`() = runTest {
+        viewModel = createViewModel(SavedStateHandle(mapOf(ArticleListViewModel.CURATION_ID to 5)))
+        val items = fetchArticles()
+        whenever(readAllCuratedArticlesActionCreator.run(items)).doSuspendableAnswer {
+            // The action creator mutates the status in place without dispatching a list action
+            items.forEach { (it as ArticleItem.Content).value.status = Article.READ }
+        }
+
+        viewModel.markAllAsRead(isTwoPane = false)
+
+        assertThat(readFlags()).containsExactly(true, true)
+        val order = inOrder(readAllCuratedArticlesActionCreator, finishStateActionCreator)
+        order.verify(readAllCuratedArticlesActionCreator).run(items)
+        order.verify(finishStateActionCreator).run(items, false)
+        verifyNoInteractions(readAllArticlesActionCreator, readAllFavoriteArticlesActionCreator)
     }
 
     @Test

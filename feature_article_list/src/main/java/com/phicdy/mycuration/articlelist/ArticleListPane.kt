@@ -19,8 +19,8 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.isActive
 
 /**
- * Article list of ArticlesListActivity, ArticleSearchResultActivity and
- * FavoriteArticlesListActivity: renders [ArticleListScreen] with the state of [viewModel] and
+ * Article list of ArticlesListActivity, ArticleSearchResultActivity, FavoriteArticlesListActivity
+ * and CuratedArticlesListActivity: renders [ArticleListScreen] with the state of [viewModel] and
  * passes the transitions it requests, like opening the browser or the share sheet, to
  * [navigator]. [viewModel] fetches the articles itself.
  *
@@ -31,9 +31,10 @@ import kotlinx.coroutines.isActive
  * the app
  * @param selectedArticleId ID of the article shown in the host's detail pane, highlighted in the
  * list
+ * @param showsFavorite false to hide the favorite button of the rows
  */
 @Composable
-internal fun ArticleListPane(
+fun ArticleListPane(
     viewModel: ArticleListViewModel,
     adProvider: AdProvider,
     listState: LazyListState,
@@ -41,6 +42,7 @@ internal fun ArticleListPane(
     isTwoPane: Boolean = false,
     isLargeWindow: Boolean = false,
     selectedArticleId: Int? = null,
+    showsFavorite: Boolean = true,
 ) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val currentIsTwoPane by rememberUpdatedState(isTwoPane)
@@ -86,5 +88,6 @@ internal fun ArticleListPane(
         onFavoriteClick = viewModel::toggleFavorite,
         onSwipe = { position, direction -> viewModel.applySwipeAction(position, direction, isTwoPane) },
         selectedArticleId = selectedArticleId,
+        showsFavorite = showsFavorite,
     )
 }

@@ -49,6 +49,8 @@ internal fun ArticleListScreen(
     onSwipe: (position: Int, direction: Int) -> Unit,
     /** ID of the article shown in the detail pane, highlighted in the list. */
     selectedArticleId: Int? = null,
+    /** Whether the rows have a favorite button. */
+    showsFavorite: Boolean = true,
 ) {
     CompositionLocalProvider(LocalRippleConfiguration provides rememberPlatformRippleConfiguration()) {
         when (uiState) {
@@ -71,6 +73,7 @@ internal fun ArticleListScreen(
                 onFavoriteClick = onFavoriteClick,
                 onSwipe = onSwipe,
                 selectedArticleId = selectedArticleId,
+                showsFavorite = showsFavorite,
             )
         }
     }
@@ -86,6 +89,7 @@ private fun ArticleList(
     onFavoriteClick: (position: Int) -> Unit,
     onSwipe: (position: Int, direction: Int) -> Unit,
     selectedArticleId: Int?,
+    showsFavorite: Boolean,
 ) {
     val adViewCache = remember(adProvider) { AdViewCache(adProvider) }
     DisposableEffect(adViewCache) {
@@ -109,6 +113,7 @@ private fun ArticleList(
                 is ArticleRowUi.Content -> SwipeableArticleRow(
                     row = row,
                     isSelected = row.id == selectedArticleId,
+                    showsFavorite = showsFavorite,
                     onClick = { onItemClick(index) },
                     onLongClick = { onItemLongClick(index) },
                     onFavoriteClick = { onFavoriteClick(index) },
@@ -130,6 +135,7 @@ private fun ArticleList(
 private fun SwipeableArticleRow(
     row: ArticleRowUi.Content,
     isSelected: Boolean,
+    showsFavorite: Boolean,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     onFavoriteClick: () -> Unit,
@@ -150,6 +156,7 @@ private fun SwipeableArticleRow(
         ArticleRow(
             row = row,
             isSelected = isSelected,
+            showsFavorite = showsFavorite,
             onClick = onClick,
             onLongClick = onLongClick,
             onFavoriteClick = onFavoriteClick,
