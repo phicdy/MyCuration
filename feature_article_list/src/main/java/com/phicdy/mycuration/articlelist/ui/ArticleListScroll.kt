@@ -32,10 +32,10 @@ internal fun lastCompletelyVisibleItemIndex(
     it.offset >= viewportStartOffset && it.offset + it.size <= viewportEndOffset
 }?.index ?: NO_POSITION
 
-internal fun LazyListState.firstVisibleItemPosition(): Int =
+fun LazyListState.firstVisibleItemPosition(): Int =
     firstVisibleItemIndex(layoutInfo.visibleItemsInfo, layoutInfo.viewportStartOffset)
 
-internal fun LazyListState.lastCompletelyVisibleItemPosition(): Int = lastCompletelyVisibleItemIndex(
+fun LazyListState.lastCompletelyVisibleItemPosition(): Int = lastCompletelyVisibleItemIndex(
     layoutInfo.visibleItemsInfo,
     layoutInfo.viewportStartOffset,
     layoutInfo.viewportEndOffset,

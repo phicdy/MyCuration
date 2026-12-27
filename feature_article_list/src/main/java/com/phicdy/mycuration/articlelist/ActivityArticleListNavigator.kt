@@ -20,7 +20,7 @@ import com.phicdy.mycuration.tracker.TrackerHelper
  * @param onOpenDetailPane shows the article next to the list; hosts without a detail pane can
  * leave it as is because it is only requested while two panes are shown
  */
-internal class ActivityArticleListNavigator(
+class ActivityArticleListNavigator(
     private val activity: Activity,
     private val onInternalBrowserError: () -> Unit,
     private val onOpenDetailPane: (SelectedArticle) -> Unit = {},

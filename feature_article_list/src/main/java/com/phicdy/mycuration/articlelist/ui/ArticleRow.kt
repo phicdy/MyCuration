@@ -75,6 +75,8 @@ internal fun ArticleRow(
     onFavoriteClick: () -> Unit,
     /** Highlights the row of the article shown in the detail pane. */
     isSelected: Boolean = false,
+    /** Whether to show the favorite button. Without it the Hatena point is at the end of the row. */
+    showsFavorite: Boolean = true,
 ) {
     val textColor = colorResource(if (row.isRead) R.color.text_read else R.color.text_primary)
     val backgroundColor = if (isSelected) {
@@ -136,6 +138,7 @@ internal fun ArticleRow(
                 text = remember(row.postedDate) { formatPostedDate(row.postedDate) },
                 style = smallTextStyle,
             )
+            if (!showsFavorite) Spacer(modifier = Modifier.weight(1f))
             Image(
                 painter = painterResource(R.drawable.hatena),
                 contentDescription = stringResource(R.string.hatena),
@@ -148,22 +151,24 @@ internal fun ArticleRow(
                 modifier = Modifier.padding(start = 4.dp),
                 style = smallTextStyle,
             )
-            Spacer(modifier = Modifier.weight(1f))
-            Image(
-                painter = painterResource(
-                    if (isFavorite) R.drawable.ic_favorite_on else R.drawable.ic_favorite_off
-                ),
-                contentDescription = stringResource(R.string.favorite),
-                modifier = Modifier
-                    .overflowVertically()
-                    .toggleable(value = isFavorite, role = Role.Checkbox) { checked ->
-                        isFavorite = checked
-                        onFavoriteClick()
-                    }
-                    .padding(4.dp),
-                // Compose ignores android:alpha on the <vector> root of these drawables
-                alpha = FAVORITE_ICON_ALPHA,
-            )
+            if (showsFavorite) {
+                Spacer(modifier = Modifier.weight(1f))
+                Image(
+                    painter = painterResource(
+                        if (isFavorite) R.drawable.ic_favorite_on else R.drawable.ic_favorite_off
+                    ),
+                    contentDescription = stringResource(R.string.favorite),
+                    modifier = Modifier
+                        .overflowVertically()
+                        .toggleable(value = isFavorite, role = Role.Checkbox) { checked ->
+                            isFavorite = checked
+                            onFavoriteClick()
+                        }
+                        .padding(4.dp),
+                    // Compose ignores android:alpha on the <vector> root of these drawables
+                    alpha = FAVORITE_ICON_ALPHA,
+                )
+            }
         }
         // Divider style: background_base_divider with alpha 0.12
         Box(

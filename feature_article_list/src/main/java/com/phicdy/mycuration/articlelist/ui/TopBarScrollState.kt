@@ -27,7 +27,7 @@ import kotlin.math.roundToInt
  * is. Apply [nestedScrollConnection] to a parent of the list and [hideOnScroll] to the bar.
  */
 @Stable
-internal class TopBarScrollState(initialHiddenFraction: Float) {
+class TopBarScrollState(initialHiddenFraction: Float) {
     /** From 0 when the bar is fully shown to 1 when it is fully hidden. */
     var hiddenFraction: Float by mutableFloatStateOf(initialHiddenFraction)
         private set
@@ -73,7 +73,7 @@ internal class TopBarScrollState(initialHiddenFraction: Float) {
 }
 
 @Composable
-internal fun rememberTopBarScrollState(hiddenFraction: Float = 0f): TopBarScrollState =
+fun rememberTopBarScrollState(hiddenFraction: Float = 0f): TopBarScrollState =
     rememberSaveable(saver = TopBarScrollState.Saver) { TopBarScrollState(hiddenFraction) }
 
 /**

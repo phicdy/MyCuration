@@ -5,7 +5,7 @@ package com.phicdy.mycuration.articlelist
  * The host implements it, so the list itself depends neither on a Context nor on where the host
  * shows the article (browser or detail pane).
  */
-internal interface ArticleListNavigator {
+interface ArticleListNavigator {
 
     /** Opens [url] in Chrome Custom Tabs. */
     fun openInternalBrowser(url: String)
