@@ -29,6 +29,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.FileNotFoundException
 import javax.inject.Inject
 import kotlin.coroutines.CoroutineContext
 
@@ -266,7 +267,13 @@ class SettingFragment : PreferenceFragmentCompat(), SettingView, CoroutineScope 
     private suspend fun importDatabase(uri: Uri) {
         val context = requireContext()
         val inputStream = withContext(Dispatchers.IO) {
-            runCatching { context.contentResolver.openInputStream(uri) }.getOrNull()
+            try {
+                context.contentResolver.openInputStream(uri)
+            } catch (_: FileNotFoundException) {
+                null
+            } catch (_: SecurityException) {
+                null
+            }
         }
         val isSucceeded = inputStream != null &&
                 presenter.importDatabase(context.getDatabasePath(DATABASE_NAME), inputStream)
@@ -280,7 +287,13 @@ class SettingFragment : PreferenceFragmentCompat(), SettingView, CoroutineScope 
     private suspend fun exportDatabase(uri: Uri) {
         val context = requireContext()
         val outputStream = withContext(Dispatchers.IO) {
-            runCatching { context.contentResolver.openOutputStream(uri, "wt") }.getOrNull()
+            try {
+                context.contentResolver.openOutputStream(uri, "wt")
+            } catch (_: FileNotFoundException) {
+                null
+            } catch (_: SecurityException) {
+                null
+            }
         }
         val isSucceeded = outputStream != null &&
                 presenter.exportDatabase(context.getDatabasePath(DATABASE_NAME), outputStream)
