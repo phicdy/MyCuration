@@ -11,6 +11,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.phicdy.mycuration.articlelist.R
 import com.phicdy.mycuration.resource.MyCurationTheme
 import kotlinx.coroutines.CoroutineScope
@@ -20,18 +22,14 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
-import org.robolectric.annotation.Config
 
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35])
+@RunWith(AndroidJUnit4::class)
 class ArticlesListScaffoldTest {
 
     @get:Rule
     val composeRule = createComposeRule()
 
-    private val context: Context = RuntimeEnvironment.getApplication()
+    private val context: Context = ApplicationProvider.getApplicationContext()
     private val snackbarHostState = SnackbarHostState()
     private val events = mutableListOf<String>()
 
