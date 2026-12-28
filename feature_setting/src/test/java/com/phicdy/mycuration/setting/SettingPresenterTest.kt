@@ -4,7 +4,7 @@ import android.content.Context
 import com.phicdy.mycuration.data.preference.PreferenceHelper
 import com.phicdy.mycuration.data.repository.AdditionalSettingApi
 import com.phicdy.mycuration.domain.setting.SettingInitialData
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Before
 import org.junit.Test
@@ -60,7 +60,7 @@ class SettingPresenterTest {
     }
 
     @Test
-    fun importDatabaseReturnsResultOfApi(): Unit = runBlocking {
+    fun importDatabaseReturnsResultOfApi() = runTest {
         val presenter = SettingPresenter(mockView, helper, additionalSettingApi, SettingInitialData(arrayOf(), arrayOf(), arrayOf(),
                 arrayOf(), arrayOf(), arrayOf(), arrayOf(), arrayOf(), arrayOf(), arrayOf()))
         val currentDb = File("rss_manage")
@@ -71,7 +71,7 @@ class SettingPresenterTest {
     }
 
     @Test
-    fun exportDatabaseReturnsResultOfApi(): Unit = runBlocking {
+    fun exportDatabaseReturnsResultOfApi() = runTest {
         val presenter = SettingPresenter(mockView, helper, additionalSettingApi, SettingInitialData(arrayOf(), arrayOf(), arrayOf(),
                 arrayOf(), arrayOf(), arrayOf(), arrayOf(), arrayOf(), arrayOf(), arrayOf()))
         val currentDb = File("rss_manage")

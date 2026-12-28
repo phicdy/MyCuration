@@ -3,7 +3,7 @@ package com.phicdy.mycuration.data.repository
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.After
 import org.junit.Before
@@ -37,7 +37,7 @@ class AdditionalSettingRepositoryTest {
     }
 
     @Test
-    fun exportDbWritesCurrentDatabase(): Unit = runBlocking {
+    fun exportDbWritesCurrentDatabase() = runTest {
         val output = ByteArrayOutputStream()
 
         val isSucceeded = repository.exportDb(currentDb, output)
@@ -49,7 +49,7 @@ class AdditionalSettingRepositoryTest {
     }
 
     @Test
-    fun importDbReplacesCurrentDatabase(): Unit = runBlocking {
+    fun importDbReplacesCurrentDatabase() = runTest {
         val importedDb = File(temporaryFolder.root, "imported")
         createFeedDatabase(importedDb, "Imported feed").close()
 
@@ -60,7 +60,7 @@ class AdditionalSettingRepositoryTest {
     }
 
     @Test
-    fun importDbKeepsCurrentDatabaseWhenFileIsNotDatabase(): Unit = runBlocking {
+    fun importDbKeepsCurrentDatabaseWhenFileIsNotDatabase() = runTest {
         val source = ByteArrayInputStream("not a database".toByteArray())
 
         val isSucceeded = repository.importDb(currentDb, source)
