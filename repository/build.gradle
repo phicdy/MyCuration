@@ -47,5 +47,6 @@ dependencies {
 
     implementation libs.sqlite
 
+    testImplementation libs.coroutines.test
     testImplementation libs.sqldelight.sqlite.driver
 }

@@ -7,6 +7,7 @@ import com.phicdy.mycuration.domain.alarm.AlarmManagerTaskManager
 import com.phicdy.mycuration.domain.setting.SettingInitialData
 import java.io.File
 import java.io.InputStream
+import java.io.OutputStream
 import javax.inject.Inject
 
 class SettingPresenter @Inject constructor(
@@ -180,12 +181,11 @@ class SettingPresenter @Inject constructor(
         addtionalSettingApi.addDebugRss()
     }
 
-    suspend fun onImportDatabaseSelected(currentDb: File, uri: InputStream) {
-        addtionalSettingApi.importDb(currentDb, uri)
-    }
+    suspend fun importDatabase(currentDb: File, source: InputStream): Boolean =
+        addtionalSettingApi.importDb(currentDb, source)
 
-    suspend fun onExportDatabaseClicked(currentDb: File): Boolean =
-        addtionalSettingApi.exportDb(currentDb)
+    suspend fun exportDatabase(currentDb: File, destination: OutputStream): Boolean =
+        addtionalSettingApi.exportDb(currentDb, destination)
 
 
     suspend fun onDeleteAllArticleClicked() {

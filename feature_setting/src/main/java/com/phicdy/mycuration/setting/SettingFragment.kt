@@ -29,6 +29,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.FileNotFoundException
 import javax.inject.Inject
 import kotlin.coroutines.CoroutineContext
 
@@ -57,20 +58,16 @@ class SettingFragment : PreferenceFragmentCompat(), SettingView, CoroutineScope 
     private var listener: SharedPreferences.OnSharedPreferenceChangeListener? = null
     private lateinit var fragmentListener: OnSettingFragmentListener
 
-    private val openDocument =
-        registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+    private val importDatabaseLauncher =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             uri ?: return@registerForActivityResult
-            launch {
-                val inputStream = withContext(Dispatchers.IO) {
-                    requireContext().contentResolver.openInputStream(uri)
-                } ?: return@launch
-                activity?.let {
-                    presenter.onImportDatabaseSelected(
-                        it.getDatabasePath(DATABASE_NAME),
-                        inputStream
-                    )
-                }
-            }
+            launch { importDatabase(uri) }
+        }
+
+    private val exportDatabaseLauncher =
+        registerForActivityResult(ActivityResultContracts.CreateDocument(DATABASE_MIME_TYPE)) { uri ->
+            uri ?: return@registerForActivityResult
+            launch { exportDatabase(uri) }
         }
 
     interface OnSettingFragmentListener {
@@ -222,55 +219,31 @@ class SettingFragment : PreferenceFragmentCompat(), SettingView, CoroutineScope 
 
         if (BuildConfig.DEBUG) {
             val prefImport = requirePreference<Preference>(R.string.key_import_db)
-            activity?.let { activity ->
-                prefImport.onPreferenceClickListener = Preference.OnPreferenceClickListener {
-                    launch {
-                        openDocument.launch("*/*")
-                        ToastHelper.showToast(
-                            activity,
-                            getString(R.string.import_db),
-                            Toast.LENGTH_SHORT
-                        )
-                    }
-                    true
-                }
-                val prefExport = requirePreference<Preference>(R.string.key_export_db)
-                prefExport.onPreferenceClickListener = Preference.OnPreferenceClickListener {
-                    launch {
-                        val currentDb = activity.getDatabasePath(DATABASE_NAME)
-                        val result = presenter.onExportDatabaseClicked(currentDb)
-                        if (result) {
-                            ToastHelper.showToast(
-                                activity,
-                                getString(R.string.export_db_succeed),
-                                Toast.LENGTH_SHORT
-                            )
-                        } else {
-                            ToastHelper.showToast(
-                                activity,
-                                getString(R.string.export_db_fail),
-                                Toast.LENGTH_SHORT
-                            )
-                        }
-                    }
-                    true
-                }
-                val prefAddRss = requirePreference<Preference>(R.string.key_add_rss)
-                prefAddRss.onPreferenceClickListener = Preference.OnPreferenceClickListener {
-                    launch {
-                        presenter.onDebugAddRssClicked()
-                    }
-                    true
-                }
-                val prefDeleteAllarticles = requirePreference<Preference>(
-                    R.string.key_delete_all_articles
-                )
-                prefDeleteAllarticles.onPreferenceClickListener =
-                    Preference.OnPreferenceClickListener {
-                        launch { presenter.onDeleteAllArticleClicked() }
-                        true
-                    }
+            prefImport.onPreferenceClickListener = Preference.OnPreferenceClickListener {
+                // SQLite files have no standard MIME type, so allow every file
+                importDatabaseLauncher.launch(arrayOf("*/*"))
+                true
             }
+            val prefExport = requirePreference<Preference>(R.string.key_export_db)
+            prefExport.onPreferenceClickListener = Preference.OnPreferenceClickListener {
+                exportDatabaseLauncher.launch("$DATABASE_NAME.db")
+                true
+            }
+            val prefAddRss = requirePreference<Preference>(R.string.key_add_rss)
+            prefAddRss.onPreferenceClickListener = Preference.OnPreferenceClickListener {
+                launch {
+                    presenter.onDebugAddRssClicked()
+                }
+                true
+            }
+            val prefDeleteAllarticles = requirePreference<Preference>(
+                R.string.key_delete_all_articles
+            )
+            prefDeleteAllarticles.onPreferenceClickListener =
+                Preference.OnPreferenceClickListener {
+                    launch { presenter.onDeleteAllArticleClicked() }
+                    true
+                }
         }
 
         prefLicense.onPreferenceClickListener = Preference.OnPreferenceClickListener {
@@ -289,6 +262,55 @@ class SettingFragment : PreferenceFragmentCompat(), SettingView, CoroutineScope 
             }
             true
         }
+    }
+
+    private suspend fun importDatabase(uri: Uri) {
+        val context = requireContext()
+        val inputStream = withContext(Dispatchers.IO) {
+            try {
+                context.contentResolver.openInputStream(uri)
+            } catch (_: FileNotFoundException) {
+                null
+            } catch (_: SecurityException) {
+                null
+            }
+        }
+        val isSucceeded = inputStream != null &&
+                presenter.importDatabase(context.getDatabasePath(DATABASE_NAME), inputStream)
+        if (!isSucceeded) {
+            ToastHelper.showToast(context, getString(R.string.import_db_fail), Toast.LENGTH_SHORT)
+            return
+        }
+        restartApp(context)
+    }
+
+    private suspend fun exportDatabase(uri: Uri) {
+        val context = requireContext()
+        val outputStream = withContext(Dispatchers.IO) {
+            try {
+                context.contentResolver.openOutputStream(uri, "wt")
+            } catch (_: FileNotFoundException) {
+                null
+            } catch (_: SecurityException) {
+                null
+            }
+        }
+        val isSucceeded = outputStream != null &&
+                presenter.exportDatabase(context.getDatabasePath(DATABASE_NAME), outputStream)
+        val message = if (isSucceeded) R.string.export_db_succeed else R.string.export_db_fail
+        ToastHelper.showToast(context, getString(message), Toast.LENGTH_SHORT)
+    }
+
+    /**
+     * The imported database is loaded only when the database connection is opened again,
+     * so restart the app process.
+     */
+    private fun restartApp(context: Context) {
+        val launchComponent =
+            context.packageManager.getLaunchIntentForPackage(context.packageName)?.component
+                ?: return
+        context.startActivity(Intent.makeRestartActivityTask(launchComponent))
+        Runtime.getRuntime().exit(0)
     }
 
     override fun setUpdateInterval(index: Int, summary: String) {
@@ -380,5 +402,6 @@ class SettingFragment : PreferenceFragmentCompat(), SettingView, CoroutineScope 
 
     companion object {
         private const val DATABASE_NAME = "rss_manage"
+        private const val DATABASE_MIME_TYPE = "application/octet-stream"
     }
 }
