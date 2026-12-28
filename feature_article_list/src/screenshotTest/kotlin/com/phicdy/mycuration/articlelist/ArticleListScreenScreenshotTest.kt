@@ -73,8 +73,34 @@ fun FavoriteArticlesListPreview() {
     }
 }
 
+/** Screen of CuratedArticlesListActivity: the list without favorite buttons in the frame. */
+@PreviewTest
+@Preview(name = "Light", widthDp = 360, heightDp = 480, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Dark", widthDp = 360, heightDp = 480, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-private fun ArticleListScreenContainer(uiState: ArticleListUiState) {
+fun CuratedArticlesListPreview() {
+    MyCurationTheme {
+        ArticlesListScaffold(
+            title = "Android",
+            snackbarHostState = remember { SnackbarHostState() },
+            onNavigateUp = {},
+            onReadAllClick = {},
+            onSearch = {},
+            onFabClick = {},
+            hidesTopBarOnScroll = false,
+        ) { innerPadding ->
+            Box(modifier = Modifier.padding(innerPadding)) {
+                ArticleListScreenContainer(
+                    uiState = ArticleListUiState.Loaded(sampleListRows),
+                    showsFavorite = false,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ArticleListScreenContainer(uiState: ArticleListUiState, showsFavorite: Boolean = true) {
     MyCurationTheme {
         Box(modifier = Modifier.background(windowBackgroundColor(LocalContext.current))) {
             ArticleListScreen(
@@ -85,6 +111,7 @@ private fun ArticleListScreenContainer(uiState: ArticleListUiState) {
                 onItemLongClick = {},
                 onFavoriteClick = {},
                 onSwipe = { _, _ -> },
+                showsFavorite = showsFavorite,
             )
         }
     }

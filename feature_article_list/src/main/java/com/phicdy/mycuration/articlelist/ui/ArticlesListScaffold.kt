@@ -48,9 +48,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.phicdy.mycuration.articlelist.R
 
 /**
- * Screen frame of ArticlesListActivity and FavoriteArticlesListActivity: top app bar with the
- * "All read" and search actions, the FAB that scrolls down and marks articles as read, and a
- * snackbar host.
+ * Screen frame of ArticlesListActivity, FavoriteArticlesListActivity and
+ * CuratedArticlesListActivity: top app bar with the "All read" and search actions, the FAB that
+ * scrolls down and marks articles as read, and a snackbar host.
  *
  * The top app bar hides while the content is scrolled down and comes back when it is scrolled
  * up, except while searching.
@@ -58,7 +58,7 @@ import com.phicdy.mycuration.articlelist.R
  * @param hidesTopBarOnScroll false to keep the top app bar in place while the content is scrolled
  */
 @Composable
-internal fun ArticlesListScaffold(
+fun ArticlesListScaffold(
     title: String,
     snackbarHostState: SnackbarHostState,
     onNavigateUp: () -> Unit,
@@ -157,7 +157,7 @@ private fun ArticlesListTopBar(
  * Whether the top app bar shows the search field, and the query being typed.
  */
 @Stable
-internal class ArticlesListSearchState(isSearching: Boolean, query: String) {
+class ArticlesListSearchState(isSearching: Boolean, query: String) {
     var isSearching: Boolean by mutableStateOf(isSearching)
         private set
     val queryState: TextFieldState = TextFieldState(query)
@@ -182,7 +182,7 @@ internal class ArticlesListSearchState(isSearching: Boolean, query: String) {
 }
 
 @Composable
-internal fun rememberArticlesListSearchState(
+fun rememberArticlesListSearchState(
     isSearching: Boolean = false,
     query: String = "",
 ): ArticlesListSearchState = rememberSaveable(saver = ArticlesListSearchState.Saver) {
