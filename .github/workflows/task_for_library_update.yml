@@ -7,7 +7,7 @@ on:
       - develop
     paths:
       - 'gradle/libs.versions.toml'
-      - 'build.gradle'
+      - 'build.gradle.kts'
 
 jobs:
   upload_dependency_list:
@@ -46,7 +46,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.gradle/caches
-          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle') }}
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle.kts') }}
           restore-keys: ${{ runner.os }}-gradle
       - name: Decode google-services.json
         env:

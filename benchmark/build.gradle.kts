@@ -1,24 +1,28 @@
+plugins {
+    alias(libs.plugins.android.test)
+}
+
 android {
-    namespace 'com.phicdy.mycuration.benchmark'
+    namespace = "com.phicdy.mycuration.benchmark"
 
     defaultConfig {
-        minSdk 28
+        minSdk = 28
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {
         // This benchmark buildType is used for benchmarking, and should function like your
         // release build (for example, with minification on). It's signed with a debug key
         // for easy local/CI testing.
-        benchmark {
-            debuggable = true
-            signingConfig = debug.signingConfig
-            matchingFallbacks = ["release"]
+        create("benchmark") {
+            isDebuggable = true
+            signingConfig = getByName("debug").signingConfig
+            matchingFallbacks += "release"
         }
     }
     testOptions {
         managedDevices {
             localDevices {
-                pixel6Api31 {
+                create("pixel6Api31") {
                     device = "Pixel 6"
                     apiLevel = 33
                     systemImageSource = "aosp"
@@ -32,18 +36,18 @@ android {
 }
 
 dependencies {
-    implementation libs.androidx.test
-    implementation libs.androidx.test.core
-    implementation libs.androidx.test.rules
-    implementation libs.androidx.test.runner
-    implementation libs.espresso
-    implementation libs.uiautomator
-    implementation libs.macrobenchmark
-    implementation libs.junit
+    implementation(libs.androidx.test)
+    implementation(libs.androidx.test.core)
+    implementation(libs.androidx.test.rules)
+    implementation(libs.androidx.test.runner)
+    implementation(libs.espresso)
+    implementation(libs.uiautomator)
+    implementation(libs.macrobenchmark)
+    implementation(libs.junit)
 }
 
 androidComponents {
     beforeVariants(selector().all()) {
-        enable = buildType == "benchmark"
+        it.enable = it.buildType == "benchmark"
     }
 }
