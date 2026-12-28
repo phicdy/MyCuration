@@ -18,6 +18,7 @@ buildscript {
 plugins {
     alias(libs.plugins.kotlin.gradle) apply(false)
     alias(libs.plugins.compose.compiler) apply(false)
+    alias(libs.plugins.kotlin.jvm) apply(false)
     alias(libs.plugins.kotlin.parcelize) apply(false)
     alias(libs.plugins.android.test) apply false
     alias(libs.plugins.baselineprofile) apply false
@@ -42,6 +43,11 @@ allprojects {
 ext.appVersionName = "1.13.0"
 
 subprojects {
+    if (name == 'lint_rules') {
+        // Plain JVM module with the custom lint rules
+        return
+    }
+
     if (name == 'app') {
         apply plugin: 'com.android.application'
         apply plugin: 'com.google.devtools.ksp'
@@ -99,6 +105,8 @@ subprojects {
 
     if (name != 'benchmark') {
         dependencies {
+            lintChecks project(':lint_rules')
+
             def composeBom = platform(libs.compose.bom)
             implementation composeBom
             implementation 'androidx.compose.material:material'

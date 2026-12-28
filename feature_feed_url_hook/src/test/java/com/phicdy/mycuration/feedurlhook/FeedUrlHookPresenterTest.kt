@@ -6,7 +6,7 @@ import com.phicdy.mycuration.domain.rss.RssParseResult
 import com.phicdy.mycuration.domain.rss.RssParser
 import com.phicdy.mycuration.domain.rss.RssUrlHookIntentData
 import com.phicdy.mycuration.domain.task.NetworkTaskManager
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
 import org.mockito.kotlin.mock
@@ -27,7 +27,7 @@ class FeedUrlHookPresenterTest {
     }
 
     @Test
-    fun `when empty action then finish`() = runBlocking {
+    fun `when empty action then finish`() = runTest {
         val presenter = FeedUrlHookPresenter(view, RssUrlHookIntentData("", "", ""), rssRepository,
                 networkTaskManager, this, parser)
         presenter.create()
@@ -35,7 +35,7 @@ class FeedUrlHookPresenterTest {
     }
 
     @Test
-    fun `when invalid action comes then finish`() = runBlocking {
+    fun `when invalid action comes then finish`() = runTest {
         val presenter = FeedUrlHookPresenter(view, RssUrlHookIntentData("hogehoge", "http://www.google.com", ""),
                 rssRepository, networkTaskManager, this, parser)
         presenter.create()
@@ -43,7 +43,7 @@ class FeedUrlHookPresenterTest {
     }
 
     @Test
-    fun `when action view and invalid url comes then toast shows`() = runBlocking {
+    fun `when action view and invalid url comes then toast shows`() = runTest {
         val presenter = FeedUrlHookPresenter(view, RssUrlHookIntentData(Intent.ACTION_VIEW, "hogehoge", ""),
                 rssRepository, networkTaskManager, this, parser)
         presenter.create()
@@ -51,7 +51,7 @@ class FeedUrlHookPresenterTest {
     }
 
     @Test
-    fun `when action send and invalid url comes then toast shows`() = runBlocking {
+    fun `when action send and invalid url comes then toast shows`() = runTest {
         val presenter = FeedUrlHookPresenter(view, RssUrlHookIntentData(Intent.ACTION_SEND, "", "hogehoge"),
                 rssRepository, networkTaskManager, this, parser)
         presenter.create()
@@ -59,7 +59,7 @@ class FeedUrlHookPresenterTest {
     }
 
     @Test
-    fun `when finish add feed action comes then view finishes`() = runBlocking {
+    fun `when finish add feed action comes then view finishes`() = runTest {
         val presenter = FeedUrlHookPresenter(view, RssUrlHookIntentData("", "", ""), rssRepository,
                 networkTaskManager, this, parser)
         presenter.callback.failed(RssParseResult.FailedReason.NOT_FOUND, "")
@@ -67,7 +67,7 @@ class FeedUrlHookPresenterTest {
     }
 
     @Test
-    fun `when finish add feed action comes with not RSS html error then toast shows`() = runBlocking {
+    fun `when finish add feed action comes with not RSS html error then toast shows`() = runTest {
         val presenter = FeedUrlHookPresenter(view, RssUrlHookIntentData("", "", ""), rssRepository,
                 networkTaskManager, this, parser)
         presenter.create()
@@ -76,7 +76,7 @@ class FeedUrlHookPresenterTest {
     }
 
     @Test
-    fun `when finish add feed action comes with invalid url error then toast shows`() = runBlocking {
+    fun `when finish add feed action comes with invalid url error then toast shows`() = runTest {
         val presenter = FeedUrlHookPresenter(view, RssUrlHookIntentData("", "", ""), rssRepository,
                 networkTaskManager, this, parser)
         presenter.create()
@@ -85,7 +85,7 @@ class FeedUrlHookPresenterTest {
     }
 
     @Test
-    fun `when failed then the url will be tracked`() = runBlocking {
+    fun `when failed then the url will be tracked`() = runTest {
         val presenter = FeedUrlHookPresenter(view, RssUrlHookIntentData("", "", ""), rssRepository,
                 networkTaskManager, this, parser)
         presenter.create()

@@ -38,4 +38,6 @@ dependencies {
     ksp libs.dagger.hilt.compiler
 
     implementation libs.materialshowcaseview
+
+    testImplementation libs.coroutines.test
 }

@@ -3,7 +3,7 @@ package com.phicdy.mycuration.curationlist
 import com.phicdy.mycuration.data.repository.CurationRepository
 import com.phicdy.mycuration.data.repository.RssRepository
 import com.phicdy.mycuration.entity.Curation
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
 import org.mockito.kotlin.mock
@@ -26,7 +26,7 @@ class CurationListPresenterTest {
     }
 
     @Test
-    fun `when after onResume then list is set`() = runBlocking {
+    fun `when after onResume then list is set`() = runTest {
         val curations = ArrayList<Curation>()
         val testName = "testCuration"
         curations.add(Curation(1, testName))
@@ -44,13 +44,13 @@ class CurationListPresenterTest {
     }
 
     @Test
-    fun `when edit is clicked then invalid curation does not affect`() = runBlocking {
+    fun `when edit is clicked then invalid curation does not affect`() = runTest {
         presenter.onCurationEditClicked(-1)
         verify(view, never()).startEditCurationActivity(-1)
     }
 
     @Test
-    fun `when empty rss then show empty view`() = runBlocking {
+    fun `when empty rss then show empty view`() = runTest {
         whenever(curationRepository.getAllCurations()).thenReturn(arrayListOf())
         presenter.resume()
         verify(view, never()).showRecyclerView()
@@ -59,7 +59,7 @@ class CurationListPresenterTest {
     }
 
     @Test
-    fun `when delete is clicked then curation is deleted and hide the list`() = runBlocking {
+    fun `when delete is clicked then curation is deleted and hide the list`() = runTest {
         val curation = Curation(1, "test")
         val curations = arrayListOf<Curation>().apply {
             add(curation)
@@ -72,7 +72,7 @@ class CurationListPresenterTest {
     }
 
     @Test
-    fun `when delete is clicked in two curations then curation is deleted and not hide the list`() = runBlocking {
+    fun `when delete is clicked in two curations then curation is deleted and not hide the list`() = runTest {
         val curation = Curation(1, "test")
         val curations = arrayListOf<Curation>().apply {
             add(curation)
@@ -86,21 +86,21 @@ class CurationListPresenterTest {
     }
 
     @Test
-    fun `when rss is empty then no rss view is set`() = runBlocking {
+    fun `when rss is empty then no rss view is set`() = runTest {
         whenever(rssRepository.getNumOfRss()).thenReturn(0L)
         presenter.activityCreated()
         verify(view, times(1)).setNoRssTextToEmptyView()
     }
 
     @Test
-    fun `when curation is null then not set name and count`() = runBlocking {
+    fun `when curation is null then not set name and count`() = runTest {
         presenter.getView(null, item)
         verify(item, never()).setName("")
         verify(item, never()).setCount("")
     }
 
     @Test
-    fun `when curation is not null then not set name and count`() = runBlocking {
+    fun `when curation is not null then not set name and count`() = runTest {
         whenever(curationRepository.calcNumOfAllUnreadArticlesOfCuration(1)).thenReturn(10)
         presenter.getView(Curation(1, "name"), item)
         verify(item, times(1)).setName("name")

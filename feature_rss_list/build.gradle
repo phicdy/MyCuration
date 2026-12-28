@@ -38,4 +38,6 @@ dependencies {
     ksp libs.dagger.hilt.compiler
 
     implementation libs.timber
+
+    testImplementation libs.coroutines.test
 }
