@@ -5,7 +5,7 @@ import com.phicdy.mycuration.core.Dispatcher
 import com.phicdy.mycuration.data.preference.PreferenceHelper
 import com.phicdy.mycuration.entity.Article
 import com.phicdy.mycuration.entity.FavoritableArticle
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.argumentCaptor
@@ -45,7 +45,7 @@ class FinishStateActionCreatorTest {
     }
 
     @Test
-    fun `when all articles are read in one pane then finish`(): Unit = runBlocking {
+    fun `when all articles are read in one pane then finish`() = runTest {
         val dispatcher = mock<Dispatcher>()
         finishStateActionCreator(dispatcher, allReadBack = true).run(allRead, isTwoPane = false)
         argumentCaptor<FinishAction> {
@@ -54,14 +54,14 @@ class FinishStateActionCreatorTest {
     }
 
     @Test
-    fun `when all articles are read in two panes then do not finish`(): Unit = runBlocking {
+    fun `when all articles are read in two panes then do not finish`() = runTest {
         val dispatcher = mock<Dispatcher>()
         finishStateActionCreator(dispatcher, allReadBack = true).run(allRead, isTwoPane = true)
         verify(dispatcher, never()).dispatch(any<FinishAction>())
     }
 
     @Test
-    fun `when an article is unread then do not finish`(): Unit = runBlocking {
+    fun `when an article is unread then do not finish`() = runTest {
         val dispatcher = mock<Dispatcher>()
         val items = allRead + article(3, Article.UNREAD)
         finishStateActionCreator(dispatcher, allReadBack = true).run(items, isTwoPane = false)
@@ -69,14 +69,14 @@ class FinishStateActionCreatorTest {
     }
 
     @Test
-    fun `when the setting does not go back then do not finish`(): Unit = runBlocking {
+    fun `when the setting does not go back then do not finish`() = runTest {
         val dispatcher = mock<Dispatcher>()
         finishStateActionCreator(dispatcher, allReadBack = false).run(allRead, isTwoPane = false)
         verify(dispatcher, never()).dispatch(any<FinishAction>())
     }
 
     @Test
-    fun `run without two-pane flag behaves as one pane`(): Unit = runBlocking {
+    fun `run without two-pane flag behaves as one pane`() = runTest {
         val dispatcher = mock<Dispatcher>()
         finishStateActionCreator(dispatcher, allReadBack = true).run(allRead)
         argumentCaptor<FinishAction> {

@@ -4,7 +4,7 @@ import com.phicdy.mycuration.data.repository.FilterRepository
 import com.phicdy.mycuration.entity.Filter
 import com.phicdy.mycuration.filterlist.FilterListPresenter
 import com.phicdy.mycuration.filterlist.FilterListView
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Before
 import org.junit.Test
@@ -28,7 +28,7 @@ class FilterListPresenterTest {
     }
 
     @Test
-    fun `when filter is empty then show empty view`() = runBlocking {
+    fun `when filter is empty then show empty view`() = runTest {
         whenever(filterRepository.getAllFilters()).thenReturn(arrayListOf())
         presenter.resume()
         verify(view, times(1)).hideFilterList()
@@ -36,7 +36,7 @@ class FilterListPresenterTest {
     }
 
     @Test
-    fun `when filter is not empty then show filter list`() = runBlocking {
+    fun `when filter is not empty then show filter list`() = runTest {
         val filters = arrayListOf(mock<Filter>())
         whenever(filterRepository.getAllFilters()).thenReturn(filters)
         presenter.resume()
@@ -45,14 +45,14 @@ class FilterListPresenterTest {
     }
 
     @Test
-    fun `when delete invalid position then not delete the filter`() = runBlocking {
+    fun `when delete invalid position then not delete the filter`() = runTest {
         val testFilter1 = Filter(1, "test1", "testKeyword1", "http://test1.com", ArrayList(), -1, Filter.TRUE)
         presenter.onDeleteMenuClicked(-1, testFilter1, 1)
         verify(view, times(0)).remove(-1)
     }
 
     @Test
-    fun `when delete first filter of one then the size is decreased and show empty view`() = runBlocking {
+    fun `when delete first filter of one then the size is decreased and show empty view`() = runTest {
         val testFilter1 = Filter(1, "test1", "testKeyword1", "http://test1.com", ArrayList(), -1, Filter.TRUE)
         presenter.onDeleteMenuClicked(0, testFilter1, 1)
         verify(view, times(1)).remove(0)
@@ -61,7 +61,7 @@ class FilterListPresenterTest {
     }
 
     @Test
-    fun `when delete first filter of two then the size is decreased and not show empty view`() = runBlocking {
+    fun `when delete first filter of two then the size is decreased and not show empty view`() = runTest {
         val testFilter1 = Filter(1, "test1", "testKeyword1", "http://test1.com", ArrayList(), -1, Filter.TRUE)
         presenter.onDeleteMenuClicked(0, testFilter1, 2)
         verify(view, times(1)).remove(0)
@@ -84,18 +84,16 @@ class FilterListPresenterTest {
     }
 
     @Test
-    fun `when check the filter then the filter is enabled`() = runBlocking {
+    fun `when check the filter then the filter is enabled`() = runTest {
         val validFilter = Filter(1, "test1", "testKeyword1", "http://test1.com", ArrayList(), -1, Filter.TRUE)
         presenter.onFilterCheckClicked(validFilter, true)
         assertThat(validFilter.isEnabled).isTrue()
-        return@runBlocking
     }
 
     @Test
-    fun `when uncheck the filter then the filter is disabled`() = runBlocking {
+    fun `when uncheck the filter then the filter is disabled`() = runTest {
         val validFilter = Filter(1, "test1", "testKeyword1", "http://test1.com", ArrayList(), -1, Filter.TRUE)
         presenter.onFilterCheckClicked(validFilter, false)
         assertThat(validFilter.isEnabled).isFalse()
-        return@runBlocking
     }
 }

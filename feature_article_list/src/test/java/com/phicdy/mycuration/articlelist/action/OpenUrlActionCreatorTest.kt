@@ -7,7 +7,7 @@ import com.phicdy.mycuration.entity.Article
 import com.phicdy.mycuration.data.preference.PreferenceHelper
 import com.phicdy.mycuration.entity.FavoritableArticle
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Test
 import org.mockito.kotlin.argumentCaptor
@@ -20,48 +20,40 @@ import org.mockito.kotlin.verifyNoInteractions
 class OpenUrlActionCreatorTest {
 
     @Test
-    fun `when internal option is enabled then open internal browser`() {
+    fun `when internal option is enabled then open internal browser`() = runTest {
         val dispatcher = mock<Dispatcher>()
-        runBlocking {
-            val preferenceHelper = mock<PreferenceHelper> {
-                on { isOpenInternal } doReturn true
-            }
-            val article = mock<FavoritableArticle> {
-                on { copy(feedTitle = "") } doReturn mock()
-                on { url } doReturn "aaa"
-            }
-            OpenUrlActionCreator(
-                    dispatcher = dispatcher,
-                    preferenceHelper = preferenceHelper
-            ).run(item = ArticleItem.Content(article))
+        val preferenceHelper = mock<PreferenceHelper> {
+            on { isOpenInternal } doReturn true
         }
-        runBlocking {
-            argumentCaptor<OpenInternalBrowserAction> {
-                verify(dispatcher).dispatch(capture())
-            }
+        val article = mock<FavoritableArticle> {
+            on { copy(feedTitle = "") } doReturn mock()
+            on { url } doReturn "aaa"
+        }
+        OpenUrlActionCreator(
+                dispatcher = dispatcher,
+                preferenceHelper = preferenceHelper
+        ).run(item = ArticleItem.Content(article))
+        argumentCaptor<OpenInternalBrowserAction> {
+            verify(dispatcher).dispatch(capture())
         }
     }
 
     @Test
-    fun `when external option is enabled then open external browser`() {
+    fun `when external option is enabled then open external browser`() = runTest {
         val dispatcher = mock<Dispatcher>()
-        runBlocking {
-            val preferenceHelper = mock<PreferenceHelper> {
-                on { isOpenInternal } doReturn false
-            }
-            val article = mock<FavoritableArticle> {
-                on { copy(feedTitle = "") } doReturn mock()
-                on { url } doReturn "aaa"
-            }
-            OpenUrlActionCreator(
-                    dispatcher = dispatcher,
-                    preferenceHelper = preferenceHelper
-            ).run(item = ArticleItem.Content(article))
+        val preferenceHelper = mock<PreferenceHelper> {
+            on { isOpenInternal } doReturn false
         }
-        runBlocking {
-            argumentCaptor<OpenExternalBrowserAction> {
-                verify(dispatcher).dispatch(capture())
-            }
+        val article = mock<FavoritableArticle> {
+            on { copy(feedTitle = "") } doReturn mock()
+            on { url } doReturn "aaa"
+        }
+        OpenUrlActionCreator(
+                dispatcher = dispatcher,
+                preferenceHelper = preferenceHelper
+        ).run(item = ArticleItem.Content(article))
+        argumentCaptor<OpenExternalBrowserAction> {
+            verify(dispatcher).dispatch(capture())
         }
     }
 
@@ -85,7 +77,7 @@ class OpenUrlActionCreatorTest {
         )
 
     @Test
-    fun `when two panes are shown and internal option is enabled then open detail pane`(): Unit = runBlocking {
+    fun `when two panes are shown and internal option is enabled then open detail pane`() = runTest {
         val dispatcher = mock<Dispatcher>()
         openUrlActionCreator(dispatcher, isOpenInternal = true)
             .run(item = ArticleItem.Content(article()), isTwoPane = true)
@@ -96,7 +88,7 @@ class OpenUrlActionCreatorTest {
     }
 
     @Test
-    fun `when two panes are shown and external option is enabled then open external browser`(): Unit = runBlocking {
+    fun `when two panes are shown and external option is enabled then open external browser`() = runTest {
         val dispatcher = mock<Dispatcher>()
         openUrlActionCreator(dispatcher, isOpenInternal = false)
             .run(item = ArticleItem.Content(article()), isTwoPane = true)
@@ -107,7 +99,7 @@ class OpenUrlActionCreatorTest {
     }
 
     @Test
-    fun `when one pane is shown and internal option is enabled then open internal browser`(): Unit = runBlocking {
+    fun `when one pane is shown and internal option is enabled then open internal browser`() = runTest {
         val dispatcher = mock<Dispatcher>()
         openUrlActionCreator(dispatcher, isOpenInternal = true)
             .run(item = ArticleItem.Content(article()), isTwoPane = false)
@@ -118,7 +110,7 @@ class OpenUrlActionCreatorTest {
     }
 
     @Test
-    fun `when advertisement is tapped in two panes then nothing is opened`(): Unit = runBlocking {
+    fun `when advertisement is tapped in two panes then nothing is opened`() = runTest {
         val dispatcher = mock<Dispatcher>()
         openUrlActionCreator(dispatcher, isOpenInternal = true)
             .run(item = ArticleItem.Advertisement, isTwoPane = true)
