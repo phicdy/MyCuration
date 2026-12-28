@@ -6,6 +6,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -106,6 +107,30 @@ fun ArticlesListScaffold(
 }
 
 /**
+ * Screen frame of ArticleSearchResultActivity: top app bar with only the title and the back
+ * arrow, and a snackbar host. The top app bar stays in place while the content is scrolled.
+ */
+@Composable
+internal fun ArticleSearchResultScaffold(
+    snackbarHostState: SnackbarHostState,
+    onNavigateUp: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable (PaddingValues) -> Unit,
+) {
+    Scaffold(
+        modifier = modifier,
+        scaffoldState = rememberScaffoldState(snackbarHostState = snackbarHostState),
+        topBar = {
+            BackTopAppBar(
+                title = { TopBarTitle(stringResource(R.string.search_result)) },
+                onNavigateUp = onNavigateUp,
+            )
+        },
+        content = content,
+    )
+}
+
+/**
  * Top app bar. The search action replaces the title with a text field, like the former
  * collapsible SearchView.
  */
@@ -118,7 +143,7 @@ private fun ArticlesListTopBar(
     onSearch: (query: String) -> Unit,
 ) {
     BackHandler(enabled = searchState.isSearching, onBack = searchState::cancelSearch)
-    TopAppBar(
+    BackTopAppBar(
         title = {
             if (searchState.isSearching) {
                 SearchField(
@@ -131,26 +156,45 @@ private fun ArticlesListTopBar(
                     },
                 )
             } else {
-                Text(text = title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                TopBarTitle(title)
             }
         },
-        navigationIcon = {
-            IconButton(onClick = if (searchState.isSearching) searchState::cancelSearch else onNavigateUp) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.navigate_up),
-                )
-            }
-        },
+        onNavigateUp = if (searchState.isSearching) searchState::cancelSearch else onNavigateUp,
         actions = {
             if (!searchState.isSearching) {
                 ToolbarAction(R.drawable.ic_check, R.string.all_read, onReadAllClick)
                 ToolbarAction(R.drawable.ic_search, R.string.search_article, searchState::startSearch)
             }
         },
+    )
+}
+
+/** Top app bar with the back arrow in the toolbar colors. */
+@Composable
+private fun BackTopAppBar(
+    title: @Composable () -> Unit,
+    onNavigateUp: () -> Unit,
+    actions: @Composable RowScope.() -> Unit = {},
+) {
+    TopAppBar(
+        title = title,
+        navigationIcon = {
+            IconButton(onClick = onNavigateUp) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.navigate_up),
+                )
+            }
+        },
+        actions = actions,
         backgroundColor = colorResource(R.color.background_toolbar),
         contentColor = colorResource(R.color.text_primary),
     )
+}
+
+@Composable
+private fun TopBarTitle(text: String) {
+    Text(text = text, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 /**

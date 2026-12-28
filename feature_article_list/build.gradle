@@ -47,7 +47,6 @@ dependencies {
     implementation libs.core
     implementation libs.recyclerview
     implementation libs.lifecycle.runtime
-    implementation libs.material
     implementation libs.browser
     implementation libs.compose.material3
     implementation libs.compose.material3.adaptive
