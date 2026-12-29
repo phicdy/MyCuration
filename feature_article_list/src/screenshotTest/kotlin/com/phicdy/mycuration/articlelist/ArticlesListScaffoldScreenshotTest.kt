@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.android.tools.screenshot.PreviewTest
+import com.phicdy.mycuration.articlelist.ui.ArticleSearchResultScaffold
 import com.phicdy.mycuration.articlelist.ui.ArticlesListScaffold
 import com.phicdy.mycuration.articlelist.ui.ArticlesListSearchState
 import com.phicdy.mycuration.articlelist.ui.TopBarScrollState
@@ -57,6 +58,24 @@ fun ArticlesListScaffoldTopBarHalfHiddenPreview() {
         searchState = rememberArticlesListSearchState(),
         topBarScrollState = rememberTopBarScrollState(hiddenFraction = 0.5f),
     )
+}
+
+/** Frame of ArticleSearchResultActivity: no actions and no FAB. */
+@PreviewTest
+@Preview(name = "Light", widthDp = 360, heightDp = 400, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Dark", widthDp = 360, heightDp = 400, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+fun ArticleSearchResultScaffoldPreview() {
+    MyCurationTheme {
+        ArticleSearchResultScaffold(
+            snackbarHostState = remember { SnackbarHostState() },
+            onNavigateUp = {},
+        ) { innerPadding ->
+            Box(modifier = Modifier.padding(innerPadding)) {
+                EmptyArticleList(text = stringResource(R.string.no_search_result))
+            }
+        }
+    }
 }
 
 @Composable

@@ -18,6 +18,17 @@ android {
     }
     namespace = "com.phicdy.mycuration.articlelist"
     testOptions {
+        // Compose UI tests run on the JVM with Robolectric
+        unitTests {
+            isIncludeAndroidResources = true
+            all {
+                it.extensions.configure<JacocoTaskExtension> {
+                    // Robolectric loads the classes without a location, which JaCoCo skips by default
+                    isIncludeNoLocationClasses = true
+                    excludes = listOf("jdk.internal.*")
+                }
+            }
+        }
         // Compose Preview Screenshot Testing with AGP test suites.
         // Sources live in src/screenshotTest/kotlin.
         screenshotTests.create("screenshotTest") {
@@ -47,7 +58,6 @@ dependencies {
     implementation(libs.core)
     implementation(libs.recyclerview)
     implementation(libs.lifecycle.runtime)
-    implementation(libs.material)
     implementation(libs.browser)
     implementation(libs.compose.material3)
     implementation(libs.compose.material3.adaptive)
@@ -63,4 +73,11 @@ dependencies {
     implementation(libs.glide)
 
     testImplementation(libs.coroutines.test)
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.compose.ui.test.junit4)
+    testImplementation(libs.androidx.test)
+    testImplementation(libs.androidx.test.core)
+    // AndroidJUnit4 runs the tests with Robolectric on the JVM, so only the runtime needs it
+    testRuntimeOnly(libs.robolectric)
+    debugImplementation(libs.compose.ui.test.manifest)
 }

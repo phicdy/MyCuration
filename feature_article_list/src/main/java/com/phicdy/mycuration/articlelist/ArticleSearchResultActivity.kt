@@ -1,20 +1,23 @@
 package com.phicdy.mycuration.articlelist
 
 import android.os.Bundle
-import android.view.MenuItem
-import android.view.View
+import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.widget.Toolbar
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.ui.platform.ComposeView
+import androidx.compose.material.SnackbarHostState
+import androidx.compose.ui.Modifier
 import androidx.core.view.WindowCompat
-import com.google.android.material.snackbar.Snackbar
+import androidx.lifecycle.lifecycleScope
 import com.phicdy.mycuration.advertisement.AdProvider
-import com.phicdy.mycuration.feature.util.applySystemBarInsetsAsPadding
+import com.phicdy.mycuration.articlelist.ui.ArticleSearchResultScaffold
 import com.phicdy.mycuration.feature.util.changeTheme
 import com.phicdy.mycuration.resource.MyCurationTheme
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -26,6 +29,8 @@ class ArticleSearchResultActivity : AppCompatActivity() {
     // Searches by the query extra of the intent (ArticleListViewModel.SEARCH_QUERY)
     private val viewModel: ArticleListViewModel by viewModels()
 
+    private val snackbarHostState = SnackbarHostState()
+
     // The search result is always shown in a single pane, so no detail pane is needed
     private val navigator = ActivityArticleListNavigator(
         activity = this,
@@ -35,49 +40,36 @@ class ArticleSearchResultActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.enableEdgeToEdge(window)
-        setContentView(R.layout.activity_article_search_result)
-        findViewById<View>(R.id.app_bar_article_search_result).applySystemBarInsetsAsPadding(top = true)
-        val composeView = findViewById<ComposeView>(R.id.compose_article_search_result)
-        composeView.applySystemBarInsetsAsPadding(bottom = true)
+        title = getString(R.string.search_result)
 
-        composeView.setContent {
+        setContent {
             MyCurationTheme {
-                ArticleListPane(
-                    viewModel = viewModel,
-                    adProvider = adProvider,
-                    listState = rememberLazyListState(),
-                    navigator = navigator,
-                )
+                ArticleSearchResultScaffold(
+                    snackbarHostState = snackbarHostState,
+                    onNavigateUp = ::finish,
+                    modifier = Modifier.systemBarsPadding(),
+                ) { innerPadding ->
+                    Box(modifier = Modifier.padding(innerPadding)) {
+                        ArticleListPane(
+                            viewModel = viewModel,
+                            adProvider = adProvider,
+                            listState = rememberLazyListState(),
+                            navigator = navigator,
+                        )
+                    }
+                }
             }
-        }
-        initToolbar()
-    }
-
-    private fun initToolbar() {
-        val toolbar = findViewById(R.id.toolbar_article_search_result) as Toolbar
-        setSupportActionBar(toolbar)
-        val actionBar = supportActionBar
-        if (actionBar != null) {
-            // Show back arrow icon
-            actionBar.setDisplayHomeAsUpEnabled(true)
-            actionBar.setDisplayShowHomeEnabled(true)
-            actionBar.title = getString(R.string.search_result)
         }
     }
 
     private fun showOpenInternalBrowserError() {
-        Snackbar.make(findViewById(android.R.id.content), R.string.open_internal_browser_error, Snackbar.LENGTH_SHORT).show()
+        lifecycleScope.launch {
+            snackbarHostState.showSnackbar(getString(R.string.open_internal_browser_error))
+        }
     }
 
     override fun onResume() {
         super.onResume()
         changeTheme()
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
-            android.R.id.home -> finish()
-        }
-        return true
     }
 }
