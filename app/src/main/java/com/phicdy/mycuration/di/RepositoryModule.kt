@@ -19,6 +19,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import okhttp3.OkHttpClient
+import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
 
 @Module
@@ -71,5 +72,9 @@ object RepositoryModule {
 
     @Singleton
     @Provides
-    fun provideOkHttpClient(): OkHttpClient = OkHttpClient()
+    fun provideOkHttpClient(): OkHttpClient = OkHttpClient.Builder()
+        // The default read timeout restarts whenever some data arrives and a whole call has no
+        // limit by default, so a server that keeps sending data slowly could block the update
+        .callTimeout(30, TimeUnit.SECONDS)
+        .build()
 }

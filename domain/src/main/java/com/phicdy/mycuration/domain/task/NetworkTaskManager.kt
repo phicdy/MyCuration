@@ -39,8 +39,9 @@ class NetworkTaskManager(
         try {
             val request = Request.Builder().url(feed.url).build()
             val response = client.newCall(request).execute()
-            val inputStream = response.body.byteStream()
-            val articles = parser.parseArticlesFromRss(inputStream)
+            // Close the response right after parsing. The parser can stop before the end of
+            // the body, and then the connection and the call timeout stay active until it is closed
+            val articles = response.use { parser.parseArticlesFromRss(it.body.byteStream()) }
             // The parser returns an empty list for a broken feed instead of throwing
             if (response.isSuccessful && articles.isNotEmpty()) {
                 feed.lastUpdated = System.currentTimeMillis()
@@ -76,11 +77,6 @@ class NetworkTaskManager(
             val size = articleRepository.getUnreadArticleCount(feed.id)
             rssRepository.updateUnreadArticleCount(feed.id, size)
             feed.unreadAriticlesCount = size
-            try {
-                inputStream.close()
-            } catch (e: IOException) {
-                e.printStackTrace()
-            }
         } catch (e: IOException) {
             Timber.e(e)
         } catch (e: RuntimeException) {
