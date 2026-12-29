@@ -1,12 +1,9 @@
 package com.phicdy.mycuration.articlelist.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -16,15 +13,10 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material.ContentAlpha
 import androidx.compose.material.FloatingActionButton
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Scaffold
 import androidx.compose.material.SnackbarHostState
 import androidx.compose.material.Text
-import androidx.compose.material.TopAppBar
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.rememberScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -45,8 +37,11 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextOverflow
 import com.phicdy.mycuration.articlelist.R
+import com.phicdy.mycuration.feature.util.BackTopAppBar
+import com.phicdy.mycuration.feature.util.TOOLBAR_ICON_ALPHA
+import com.phicdy.mycuration.feature.util.ToolbarAction
+import com.phicdy.mycuration.feature.util.TopAppBarTitle
 
 /**
  * Screen frame of ArticlesListActivity, FavoriteArticlesListActivity and
@@ -98,7 +93,7 @@ fun ArticlesListScaffold(
                 Image(
                     painter = painterResource(R.drawable.ic_down),
                     contentDescription = stringResource(R.string.scroll_article_list),
-                    alpha = ICON_ALPHA,
+                    alpha = TOOLBAR_ICON_ALPHA,
                 )
             }
         },
@@ -122,7 +117,7 @@ internal fun ArticleSearchResultScaffold(
         scaffoldState = rememberScaffoldState(snackbarHostState = snackbarHostState),
         topBar = {
             BackTopAppBar(
-                title = { TopBarTitle(stringResource(R.string.search_result)) },
+                title = { TopAppBarTitle(stringResource(R.string.search_result)) },
                 onNavigateUp = onNavigateUp,
             )
         },
@@ -156,45 +151,17 @@ private fun ArticlesListTopBar(
                     },
                 )
             } else {
-                TopBarTitle(title)
+                TopAppBarTitle(title)
             }
         },
         onNavigateUp = if (searchState.isSearching) searchState::cancelSearch else onNavigateUp,
         actions = {
             if (!searchState.isSearching) {
-                ToolbarAction(R.drawable.ic_check, R.string.all_read, onReadAllClick)
-                ToolbarAction(R.drawable.ic_search, R.string.search_article, searchState::startSearch)
+                ToolbarAction(R.drawable.ic_check, stringResource(R.string.all_read), onReadAllClick)
+                ToolbarAction(R.drawable.ic_search, stringResource(R.string.search_article), searchState::startSearch)
             }
         },
     )
-}
-
-/** Top app bar with the back arrow in the toolbar colors. */
-@Composable
-private fun BackTopAppBar(
-    title: @Composable () -> Unit,
-    onNavigateUp: () -> Unit,
-    actions: @Composable RowScope.() -> Unit = {},
-) {
-    TopAppBar(
-        title = title,
-        navigationIcon = {
-            IconButton(onClick = onNavigateUp) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.navigate_up),
-                )
-            }
-        },
-        actions = actions,
-        backgroundColor = colorResource(R.color.background_toolbar),
-        contentColor = colorResource(R.color.text_primary),
-    )
-}
-
-@Composable
-private fun TopBarTitle(text: String) {
-    Text(text = text, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 /**
@@ -234,21 +201,6 @@ fun rememberArticlesListSearchState(
 }
 
 @Composable
-private fun ToolbarAction(
-    @DrawableRes icon: Int,
-    @StringRes description: Int,
-    onClick: () -> Unit,
-) {
-    IconButton(onClick = onClick) {
-        Image(
-            painter = painterResource(icon),
-            contentDescription = stringResource(description),
-            alpha = ICON_ALPHA,
-        )
-    }
-}
-
-@Composable
 private fun SearchField(
     queryState: TextFieldState,
     onSubmit: () -> Unit,
@@ -281,6 +233,3 @@ private fun SearchField(
         },
     )
 }
-
-// Compose ignores android:alpha on the <vector> root of the toolbar and FAB icons
-private const val ICON_ALPHA: Float = 0.6f
