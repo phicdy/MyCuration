@@ -7,7 +7,7 @@ on:
       - develop
     paths:
       - '**/androidTest/**'
-      - 'app/build.gradle'
+      - 'app/build.gradle.kts'
       - '.github/workflows/androidTest.yml'
 
 jobs:
@@ -25,7 +25,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.gradle/caches
-          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle') }}
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle.kts') }}
           restore-keys: ${{ runner.os }}-gradle
       - name: Decode google-services.json
         env:
