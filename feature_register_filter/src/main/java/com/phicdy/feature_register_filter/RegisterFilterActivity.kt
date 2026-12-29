@@ -2,7 +2,6 @@ package com.phicdy.feature_register_filter
 
 import android.app.Activity
 import android.content.Context
-import android.content.Intent
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
@@ -65,11 +64,7 @@ class RegisterFilterActivity : AppCompatActivity(), RegisterFilterView {
         //Set spinner
         tvTargetRss = findViewById(R.id.tv_target_rss)
         tvTargetRss.setOnClickListener {
-            val intent = Intent(this@RegisterFilterActivity, SelectFilterTargetRssActivity::class.java)
-            val bundle = Bundle()
-            bundle.putParcelableArrayList(SelectFilterTargetRssActivity.TARGET_RSS, presenter.selectedFeedList())
-            intent.putExtras(bundle)
-            selectTargetFeeds.launch(intent)
+            selectTargetFeeds.launch(SelectFilterTargetRssActivity.createIntent(this, presenter.selectedFeedList()))
         }
 
         val toolbar = findViewById<Toolbar>(R.id.toolbar_register_filter)
