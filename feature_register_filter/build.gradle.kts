@@ -1,5 +1,6 @@
 plugins {
     id("com.android.library")
+    alias(libs.plugins.compose.compiler)
     alias(libs.plugins.google.ksp)
     id("dagger.hilt.android.plugin")
 }
@@ -10,6 +11,9 @@ android {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
+    }
+    buildFeatures {
+        compose = true
     }
     namespace = "com.phicdy.feature_register_filter"
 }
@@ -29,12 +33,10 @@ dependencies {
 
     implementation(libs.appcompat)
     implementation(libs.core)
-    implementation(libs.recyclerview)
-    implementation(libs.material)
+    implementation(libs.bundles.lifecycle)
 
     implementation(libs.dagger.hilt)
     ksp(libs.dagger.hilt.compiler)
 
-    implementation(libs.glide)
-    ksp(libs.glide.compiler)
+    testImplementation(libs.coroutines.test)
 }
