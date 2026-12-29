@@ -12,6 +12,16 @@ android {
         }
     }
     namespace = "com.phicdy.mycuration.domain"
+    testOptions {
+        // The RSS parser needs the XmlPullParser of Android, so its tests run with Robolectric
+        unitTests.all {
+            it.extensions.configure<JacocoTaskExtension> {
+                // Robolectric loads the classes without a location, which JaCoCo skips by default
+                isIncludeNoLocationClasses = true
+                excludes = listOf("jdk.internal.*")
+            }
+        }
+    }
 }
 
 dependencies {
@@ -33,4 +43,10 @@ dependencies {
 
     implementation(libs.dagger.hilt)
     ksp(libs.dagger.hilt.compiler)
+
+    testImplementation(libs.coroutines.test)
+    testImplementation(libs.mockwebserver)
+    testImplementation(libs.androidx.test)
+    // AndroidJUnit4 runs the tests with Robolectric on the JVM, so only the runtime needs it
+    testRuntimeOnly(libs.robolectric)
 }
