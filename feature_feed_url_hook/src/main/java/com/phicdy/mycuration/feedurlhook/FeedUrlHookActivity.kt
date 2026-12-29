@@ -4,12 +4,14 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
+import androidx.activity.compose.setContent
 import androidx.annotation.StringRes
 import androidx.annotation.UiThread
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import com.phicdy.mycuration.domain.rss.RssUrlHookIntentData
 import com.phicdy.mycuration.feature.util.changeTheme
+import com.phicdy.mycuration.resource.MyCurationTheme
 import com.phicdy.mycuration.tracker.TrackerHelper
 import dagger.Module
 import dagger.Provides
@@ -39,7 +41,9 @@ class FeedUrlHookActivity : AppCompatActivity(), FeedUrlHookView,
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.enableEdgeToEdge(window)
-        setContentView(R.layout.activity_feed_url_hook)
+        setContent {
+            MyCurationTheme { FeedUrlHookScreen() }
+        }
         launch { presenter.create() }
     }
 
