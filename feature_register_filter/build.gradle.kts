@@ -34,7 +34,6 @@ dependencies {
     implementation(libs.appcompat)
     implementation(libs.core)
     implementation(libs.bundles.lifecycle)
-    implementation(libs.material)
 
     implementation(libs.dagger.hilt)
     ksp(libs.dagger.hilt.compiler)
