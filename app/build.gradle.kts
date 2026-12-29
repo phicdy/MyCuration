@@ -1,3 +1,4 @@
+import com.android.build.api.artifact.SingleArtifact
 import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
 
 plugins {
@@ -186,14 +187,20 @@ dependencies {
     baselineProfile(project(":baselineprofile"))
 }
 
-afterEvaluate {
-    tasks.getByName("assembleDebug") {
-        val copyBuildDestination = project.property("COPY_BUILD_DESTINATION").toString()
-        println(copyBuildDestination)
-        project.copy {
-            from("build/outputs/apk/debug")
-            into(copyBuildDestination)
-            include("**/*.apk")
+// Copies the debug APK to COPY_BUILD_DESTINATION after each assembleDebug
+val copyDebugApk by tasks.registering(Copy::class) {
+    description = "Copies the debug APK to COPY_BUILD_DESTINATION."
+    include("**/*.apk")
+    into(providers.gradleProperty("COPY_BUILD_DESTINATION"))
+    doNotTrackState("The destination can be any folder, with files from outside this build")
+}
+androidComponents {
+    onVariants(selector().withName("debug")) { variant ->
+        copyDebugApk.configure {
+            from(variant.artifacts.get(SingleArtifact.APK))
         }
     }
+}
+tasks.named { it == "assembleDebug" }.configureEach {
+    finalizedBy(copyDebugApk)
 }
