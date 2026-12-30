@@ -46,7 +46,7 @@ allprojects {
 }
 
 // Shared with feature_setting, which shows it in the settings screen
-val appVersionName by extra("1.13.0")
+val appVersionName by extra("1.14.0")
 
 subprojects {
     when (name) {
@@ -93,7 +93,7 @@ subprojects {
     extensions.findByType<ApplicationExtension>()?.defaultConfig?.apply {
         targetSdk = 36
         versionName = appVersionName
-        versionCode = 63
+        versionCode = 64
     }
     extensions.findByType<TestExtension>()?.defaultConfig?.targetSdk = 36
 
