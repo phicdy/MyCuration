@@ -103,6 +103,32 @@ subprojects {
         }
     }
 
+    // Compose UI tests of the modules with composables run on the JVM with Robolectric
+    pluginManager.withPlugin("org.jetbrains.kotlin.plugin.compose") {
+        // Including the Android resources fails the test task of a module without tests
+        if (!file("src/test").exists()) return@withPlugin
+        extensions.configure<CommonExtension> {
+            testOptions.unitTests.isIncludeAndroidResources = true
+        }
+        tasks.withType<Test>().configureEach {
+            extensions.configure<JacocoTaskExtension> {
+                // Robolectric loads the classes without a location, which JaCoCo skips by default
+                isIncludeNoLocationClasses = true
+                excludes = listOf("jdk.internal.*")
+            }
+        }
+        dependencies {
+            "testImplementation"(platform(rootProject.libs.compose.bom))
+            "testImplementation"(rootProject.libs.compose.ui.test.junit4)
+            "testImplementation"(rootProject.libs.androidx.test)
+            "testImplementation"(rootProject.libs.androidx.test.core)
+            // AndroidJUnit4 runs the tests with Robolectric on the JVM, so only the runtime needs it
+            "testRuntimeOnly"(rootProject.libs.robolectric)
+            // Declares the activity that hosts the content of the Compose tests
+            "testRuntimeOnly"(rootProject.libs.compose.ui.test.manifest)
+        }
+    }
+
     if (name != "benchmark") {
         dependencies {
             "lintChecks"(project(":lint_rules"))

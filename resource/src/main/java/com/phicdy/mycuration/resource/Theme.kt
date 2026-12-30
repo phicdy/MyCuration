@@ -11,6 +11,8 @@ private val LightThemeColors = lightColors(
     primary = Black900,
     primaryVariant = Black,
     secondary = Green700,
+    // Switch
+    secondaryVariant = Green700,
     background = White,
     // DropdownMenu and AlertDialog background
     surface = White,
