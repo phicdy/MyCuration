@@ -79,5 +79,6 @@ dependencies {
     testImplementation(libs.androidx.test.core)
     // AndroidJUnit4 runs the tests with Robolectric on the JVM, so only the runtime needs it
     testRuntimeOnly(libs.robolectric)
-    debugImplementation(libs.compose.ui.test.manifest)
+    // Declares the activity that hosts the content of the Compose tests
+    testRuntimeOnly(libs.compose.ui.test.manifest)
 }
