@@ -46,7 +46,7 @@ allprojects {
 }
 
 // Shared with feature_setting, which shows it in the settings screen
-val appVersionName by extra("1.13.0")
+val appVersionName by extra("1.14.0")
 
 subprojects {
     when (name) {
@@ -93,7 +93,7 @@ subprojects {
     extensions.findByType<ApplicationExtension>()?.defaultConfig?.apply {
         targetSdk = 36
         versionName = appVersionName
-        versionCode = 63
+        versionCode = 64
     }
     extensions.findByType<TestExtension>()?.defaultConfig?.targetSdk = 36
 
@@ -124,7 +124,8 @@ subprojects {
             "testImplementation"(rootProject.libs.androidx.test.core)
             // AndroidJUnit4 runs the tests with Robolectric on the JVM, so only the runtime needs it
             "testRuntimeOnly"(rootProject.libs.robolectric)
-            "debugImplementation"(rootProject.libs.compose.ui.test.manifest)
+            // Declares the activity that hosts the content of the Compose tests
+            "testRuntimeOnly"(rootProject.libs.compose.ui.test.manifest)
         }
     }
 
