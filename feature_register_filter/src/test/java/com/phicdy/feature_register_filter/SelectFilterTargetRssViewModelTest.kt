@@ -34,8 +34,8 @@ class SelectFilterTargetRssViewModelTest {
     }
 
     @Test
-    fun `when created then feeds are loaded and the given ones are selected`() = runTest {
-        val viewModel = createViewModel(listOf(feed1, feed2))
+    fun `when loaded then feeds are shown and the given ones are selected`() = runTest {
+        val viewModel = createLoadedViewModel(listOf(feed1, feed2))
 
         assertThat(viewModel.feeds.value).containsExactly(feed1, feed2)
         assertThat(viewModel.selection.value.toList()).containsExactly(feed1)
@@ -43,7 +43,7 @@ class SelectFilterTargetRssViewModelTest {
 
     @Test
     fun `when feeds are toggled then selection is changed`() = runTest {
-        val viewModel = createViewModel(listOf(feed1, feed2))
+        val viewModel = createLoadedViewModel(listOf(feed1, feed2))
 
         viewModel.toggle(feed1)
         viewModel.toggle(feed2)
@@ -53,7 +53,7 @@ class SelectFilterTargetRssViewModelTest {
 
     @Test
     fun `when all feeds are toggled then every feed is selected`() = runTest {
-        val viewModel = createViewModel(listOf(feed1, feed2))
+        val viewModel = createLoadedViewModel(listOf(feed1, feed2))
 
         viewModel.toggleAll()
 
@@ -62,18 +62,18 @@ class SelectFilterTargetRssViewModelTest {
 
     @Test
     fun `when feeds are not loaded then toggling all keeps the selection`() = runTest {
-        val viewModel = createViewModel(emptyList())
+        val viewModel = createLoadedViewModel(emptyList())
 
         viewModel.toggleAll()
 
         assertThat(viewModel.selection.value.toList()).containsExactly(feed1)
     }
 
-    private suspend fun createViewModel(feeds: List<Feed>): SelectFilterTargetRssViewModel {
+    private suspend fun createLoadedViewModel(feeds: List<Feed>): SelectFilterTargetRssViewModel {
         whenever(rssRepository.getAllFeeds()).thenReturn(feeds)
         return SelectFilterTargetRssViewModel(
             SavedStateHandle(mapOf(SelectFilterTargetRssActivity.TARGET_RSS to arrayListOf(feed1))),
             rssRepository,
-        )
+        ).apply { load() }
     }
 }

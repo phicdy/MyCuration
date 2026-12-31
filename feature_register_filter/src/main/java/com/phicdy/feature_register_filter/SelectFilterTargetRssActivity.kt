@@ -22,6 +22,7 @@ class SelectFilterTargetRssActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.enableEdgeToEdge(window)
+        viewModel.load()
         title = getString(R.string.title_select_filter_rss)
         setContent {
             MyCurationTheme {

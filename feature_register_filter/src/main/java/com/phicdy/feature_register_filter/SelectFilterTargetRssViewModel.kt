@@ -16,7 +16,7 @@ import javax.inject.Inject
 @HiltViewModel
 class SelectFilterTargetRssViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    rssRepository: RssRepository,
+    private val rssRepository: RssRepository,
 ) : ViewModel() {
 
     private val mutableFeeds = MutableStateFlow(emptyList<Feed>())
@@ -27,7 +27,7 @@ class SelectFilterTargetRssViewModel @Inject constructor(
     )
     val selection: StateFlow<FeedSelection> = mutableSelection.asStateFlow()
 
-    init {
+    fun load() {
         viewModelScope.launch { mutableFeeds.value = rssRepository.getAllFeeds() }
     }
 
