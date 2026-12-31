@@ -1,10 +1,11 @@
 plugins {
     id("com.android.library")
+    alias(libs.plugins.compose.compiler)
 }
 
 android {
     buildFeatures {
-        viewBinding = true
+        compose = true
     }
 
     buildTypes {
@@ -22,5 +23,4 @@ dependencies {
 
     implementation(libs.appcompat)
     implementation(libs.core)
-    implementation(libs.material)
 }
