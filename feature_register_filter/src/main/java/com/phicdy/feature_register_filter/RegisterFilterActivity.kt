@@ -35,6 +35,7 @@ class RegisterFilterActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.enableEdgeToEdge(window)
+        viewModel.load()
         setContent {
             MyCurationTheme {
                 val targetFeeds by viewModel.targetFeeds.collectAsState()

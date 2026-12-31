@@ -53,9 +53,9 @@ class RegisterFilterViewModelTest {
     fun `when edited input is restored then it is not overwritten`() = runTest {
         whenever(filterRepository.getFilterById(FILTER_ID)).thenReturn(filter)
         val savedStateHandle = SavedStateHandle(mapOf(RegisterFilterActivity.KEY_EDIT_FILTER_ID to FILTER_ID))
-        createViewModel(savedStateHandle).setTargetFeeds(emptyList())
+        createViewModel(savedStateHandle).apply { load() }.setTargetFeeds(emptyList())
 
-        val restored = createViewModel(savedStateHandle)
+        val restored = createViewModel(savedStateHandle).apply { load() }
 
         assertThat(restored.targetFeeds.value).isEmpty()
     }
@@ -136,6 +136,7 @@ class RegisterFilterViewModelTest {
     private suspend fun createEditViewModel(): RegisterFilterViewModel {
         whenever(filterRepository.getFilterById(FILTER_ID)).thenReturn(filter)
         return createViewModel(SavedStateHandle(mapOf(RegisterFilterActivity.KEY_EDIT_FILTER_ID to FILTER_ID)))
+            .apply { load() }
     }
 
     private fun createViewModel(savedStateHandle: SavedStateHandle = SavedStateHandle()) =

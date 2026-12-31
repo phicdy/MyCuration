@@ -39,13 +39,14 @@ class RegisterFilterViewModel @Inject constructor(
     private val eventChannel = Channel<RegisterFilterEvent>(Channel.UNLIMITED)
     val events: Flow<RegisterFilterEvent> = eventChannel.receiveAsFlow()
 
+    private var loadJob: Job? = null
     private var saveJob: Job? = null
 
-    init {
-        // Do not overwrite the restored input
-        if (editFilterId != null && savedStateHandle.get<Boolean>(KEY_IS_LOADED) != true) {
-            viewModelScope.launch { loadFilter(editFilterId) }
-        }
+    /** Shows the filter to edit. Later calls do nothing, so that they do not overwrite the input. */
+    fun load() {
+        if (editFilterId == null || savedStateHandle.get<Boolean>(KEY_IS_LOADED) == true) return
+        if (loadJob?.isActive == true) return
+        loadJob = viewModelScope.launch { loadFilter(editFilterId) }
     }
 
     private suspend fun loadFilter(filterId: Int) {
