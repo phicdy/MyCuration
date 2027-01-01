@@ -45,7 +45,7 @@ Set status to read automatically by user settings
 * [SQLDelight](https://github.com/cashapp/sqldelight)
 * [RecyclerView](https://dl.google.com/dl/android/maven2/index.html)
 * [Retrofit](https://github.com/square/retrofit)
-* [Glide](https://github.com/bumptech/glide)
+* [Coil](https://github.com/coil-kt/coil)
 * [Firebase Analytics](https://firebase.google.com/docs/analytics/)
 * [Firebase Crashlytics](https://firebase.google.com/docs/crashlytics/)
 * [Jsoup](https://github.com/jhy/jsoup/)

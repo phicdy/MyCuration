@@ -29,7 +29,6 @@ include(
     ":feature_top",
     ":feature_util",
     ":feature_license",
-    ":glide",
     ":benchmark",
     ":lint_rules",
     ":repository",
