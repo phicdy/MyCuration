@@ -22,7 +22,6 @@ dependencies {
     implementation(project(":domain"))
     implementation(project(":entity"))
     implementation(project(":feature_util"))
-    implementation(project(":glide"))
     implementation(project(":repository"))
     implementation(project(":resource"))
     implementation(project(":tracker"))
@@ -35,6 +34,10 @@ dependencies {
     implementation(libs.core)
     implementation(libs.bundles.lifecycle)
     implementation(libs.material)
+
+    implementation(libs.coil.compose)
+    // Coil finds it at runtime to load images from the network
+    runtimeOnly(libs.coil.network.okhttp)
 
     implementation(libs.dagger.hilt)
     ksp(libs.dagger.hilt.compiler)

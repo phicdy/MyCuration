@@ -1,6 +1,5 @@
 plugins {
     id("com.android.library")
-    alias(libs.plugins.compose.compiler)
     alias(libs.plugins.google.ksp)
 }
 
@@ -10,9 +9,6 @@ android {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
-    }
-    buildFeatures {
-        compose = true
     }
     namespace = "com.phicdy.mycuration.glide"
 }

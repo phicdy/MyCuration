@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.Checkbox
 import androidx.compose.material.DropdownMenu
 import androidx.compose.material.DropdownMenuItem
@@ -26,15 +27,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
 import com.phicdy.mycuration.entity.Feed
 import com.phicdy.mycuration.feature.util.BackScaffold
 import com.phicdy.mycuration.feature.util.ToolbarAction
-import com.phicdy.mycuration.glide.GlideCircleImage
 import com.phicdy.mycuration.resource.MyCurationTheme
 
 @Composable
@@ -96,11 +100,16 @@ private fun FeedRow(feed: Feed, isSelected: Boolean, onClick: () -> Unit) {
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        GlideCircleImage(
-            url = feed.iconPath.takeUnless { it == Feed.DEDAULT_ICON_PATH },
-            placeholder = R.drawable.ic_rss,
+        val defaultIcon = painterResource(R.drawable.ic_rss)
+        AsyncImage(
+            model = feed.iconPath.takeUnless { it == Feed.DEDAULT_ICON_PATH },
             contentDescription = null,
-            modifier = Modifier.size(24.dp),
+            modifier = Modifier
+                .size(24.dp)
+                .clip(CircleShape),
+            placeholder = defaultIcon,
+            error = defaultIcon,
+            contentScale = ContentScale.Crop,
         )
         Text(
             text = feed.title,
