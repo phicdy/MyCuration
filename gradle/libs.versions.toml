@@ -20,6 +20,8 @@ okhttp = "5.5.1"
 firebase_bom = "35.3.0"
 jacoco = "0.8.16"
 glide = "5.0.10"
+# Coil 3.7.0 is built with Kotlin 2.5, which this project does not use yet
+coil = "3.6.3"
 work = "2.12.0"
 dagger_hilt = "2.61"
 sql_delight = "2.4.1"
@@ -105,6 +107,9 @@ jsoup = { module = "org.jsoup:jsoup", version = "1.24.1" }
 
 glide = { module = "com.github.bumptech.glide:glide", version.ref = "glide" }
 glide-compiler = { module = "com.github.bumptech.glide:ksp", version.ref = "glide" }
+
+coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
+coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coil" }
 
 materialshowcaseview = { module = "com.github.deano2390:MaterialShowcaseView", version = "2.3.0" }
 
