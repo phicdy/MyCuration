@@ -33,7 +33,6 @@ dependencies {
     implementation(libs.appcompat)
     implementation(libs.core)
     implementation(libs.bundles.lifecycle)
-    implementation(libs.material)
 
     implementation(libs.coil.compose)
     // Coil finds it at runtime to load images from the network
