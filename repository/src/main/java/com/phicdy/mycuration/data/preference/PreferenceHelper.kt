@@ -20,6 +20,7 @@ object PreferenceHelper {
     private const val KEY_LAUNCH_TAB = "launchTab"
     private const val KEY_LAST_UPDATE_DATE = "lastUpdateDate"
     private const val KEY_REVIEW_COUNT = "reviewCount"
+    private const val KEY_FEED_SEARCH_TUTORIAL_FINISHED = "feedSearchTutorialFinished"
 
     const val SWIPE_RIGHT_TO_LEFT = 0
     const val SWIPE_LEFT_TO_RIGHT = 1
@@ -119,6 +120,12 @@ object PreferenceHelper {
                     pref.put(KEY_LAUNCH_TAB, newLaunchTab)
                 }
             }
+        }
+
+    var isFeedSearchTutorialFinished: Boolean
+        get() = pref.getBoolean(KEY_FEED_SEARCH_TUTORIAL_FINISHED, false)
+        set(isFinished) {
+            pref.put(KEY_FEED_SEARCH_TUTORIAL_FINISHED, isFinished)
         }
 
     fun setSearchFeedId(feedId: Int) {

@@ -1,5 +1,6 @@
 plugins {
     id("com.android.library")
+    alias(libs.plugins.compose.compiler)
     alias(libs.plugins.google.ksp)
     id("dagger.hilt.android.plugin")
 }
@@ -13,6 +14,7 @@ android {
     }
     buildFeatures {
         buildConfig = true
+        compose = true
     }
     namespace = "com.phicdy.mycuration.feedsearch"
 }
@@ -32,12 +34,10 @@ dependencies {
 
     implementation(libs.appcompat)
     implementation(libs.core)
-    implementation(libs.material)
+    implementation(libs.bundles.lifecycle)
 
     implementation(libs.dagger.hilt)
     ksp(libs.dagger.hilt.compiler)
-
-    implementation(libs.materialshowcaseview)
 
     testImplementation(libs.coroutines.test)
 }

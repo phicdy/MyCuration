@@ -245,12 +245,12 @@ class SettingTest : UiTest() {
         // Show edit text for URL if needed
         val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
         val searchButton = device.wait(Until.findObject(
-            By.res(BuildConfig.APPLICATION_ID, "search_button")), 5000)
+            By.desc("サイトまたはURLを入力")), 5000)
         searchButton?.click()
 
         // Open yahoo RSS URL
         val urlEditText = device.wait(Until.findObject(
-            By.res(BuildConfig.APPLICATION_ID, "search_src_text")), 5000)
+            By.clazz("android.widget.EditText")), 5000)
         assertNotNull("URL edit text was not found", urlEditText)
         urlEditText.text = "https://news.yahoo.co.jp/rss/topics/top-picks.xml"
         device.pressEnter()
