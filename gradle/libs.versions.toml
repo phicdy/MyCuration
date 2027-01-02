@@ -21,7 +21,7 @@ firebase_bom = "35.3.0"
 jacoco = "0.8.16"
 glide = "5.0.10"
 # Coil 3.7.0 is built with Kotlin 2.5, which this project does not use yet
-coil = "3.6.3"
+coil = "3.7.0"
 work = "2.12.0"
 dagger_hilt = "2.61"
 sql_delight = "2.4.1"
