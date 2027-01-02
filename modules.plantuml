@@ -11,7 +11,6 @@ package feature_article_list
 package feature_curated_article_list
 package feature_rss_list
 package feature_util
-package glide
 package resource
 package util
 package tracker
@@ -37,7 +36,6 @@ domain -down-> util
 
 feature_article_list -down-> repository
 feature_article_list -down-> entity
-feature_article_list -down-> glide
 feature_article_list -down-> feature_util
 feature_article_list -down-> resource
 feature_article_list -down-> tracker
@@ -55,7 +53,6 @@ feature_curated_article_list -down-> advertisement
 feature_rss_list -down-> repository
 feature_rss_list -down-> domain
 feature_rss_list -down-> entity
-feature_rss_list -down-> glide
 feature_rss_list -down-> resource
 
 repository -down-> entity

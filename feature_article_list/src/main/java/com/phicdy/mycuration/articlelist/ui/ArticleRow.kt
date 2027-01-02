@@ -3,7 +3,6 @@ package com.phicdy.mycuration.articlelist.ui
 import android.content.Context
 import android.content.res.Configuration
 import android.util.TypedValue
-import android.widget.ImageView
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -18,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.LocalRippleConfiguration
@@ -31,8 +31,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -50,9 +52,8 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
-import com.bumptech.glide.Glide
+import coil3.compose.AsyncImage
 import com.phicdy.mycuration.articlelist.R
 import com.phicdy.mycuration.resource.MyCurationTheme
 import java.text.SimpleDateFormat
@@ -194,33 +195,21 @@ private fun Modifier.overflowVertically(): Modifier = layout { measurable, const
 }
 
 /**
- * Feed icon loaded by Glide into an ImageView, same as the former adapter.
+ * Feed icon, or the default one if [iconPath] is null or cannot be loaded.
  */
 @Composable
 internal fun FeedIcon(iconPath: String?) {
-    val description = stringResource(R.string.icon)
-    AndroidView(
-        factory = { context ->
-            ImageView(context).apply { contentDescription = description }
-        },
-        modifier = Modifier.size(12.dp),
-        // Glide ignores an equivalent request for the same target, so re-binding is cheap
-        update = { imageView -> bindFeedIcon(imageView, iconPath) },
+    val defaultIcon = painterResource(R.drawable.ic_rss)
+    AsyncImage(
+        model = iconPath,
+        contentDescription = stringResource(R.string.icon),
+        modifier = Modifier
+            .size(12.dp)
+            .clip(CircleShape),
+        placeholder = defaultIcon,
+        error = defaultIcon,
+        contentScale = ContentScale.Crop,
     )
-}
-
-private fun bindFeedIcon(imageView: ImageView, iconPath: String?) {
-    if (iconPath == null) {
-        Glide.with(imageView).clear(imageView)
-        imageView.setImageResource(R.drawable.ic_rss)
-    } else {
-        Glide.with(imageView)
-            .load(iconPath)
-            .placeholder(R.drawable.ic_rss)
-            .circleCrop()
-            .error(R.drawable.ic_rss)
-            .into(imageView)
-    }
 }
 
 /**
