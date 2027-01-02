@@ -161,6 +161,7 @@
 
     <!-- RSS検索 -->
     <string name="search_rss">サイトまたはURLを入力</string>
+    <string name="clear_query">入力を消去</string>
 
     <!-- チュートリアル -->
     <string name="tutorial_go_to_search_rss_description">インストールありがとうございます。まずは購読するサイトのRSSを登録しましょう。</string>

@@ -4,19 +4,11 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldDecorator
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
-import androidx.compose.material.ContentAlpha
 import androidx.compose.material.FloatingActionButton
-import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Scaffold
 import androidx.compose.material.SnackbarHostState
-import androidx.compose.material.Text
 import androidx.compose.material.rememberScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,14 +23,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.ImeAction
 import com.phicdy.mycuration.articlelist.R
 import com.phicdy.mycuration.feature.util.BackTopAppBar
+import com.phicdy.mycuration.feature.util.SearchField
 import com.phicdy.mycuration.feature.util.TOOLBAR_ICON_ALPHA
 import com.phicdy.mycuration.feature.util.ToolbarAction
 import com.phicdy.mycuration.feature.util.TopAppBarTitle
@@ -141,14 +132,18 @@ private fun ArticlesListTopBar(
     BackTopAppBar(
         title = {
             if (searchState.isSearching) {
+                val focusRequester = remember { FocusRequester() }
+                LaunchedEffect(focusRequester) { focusRequester.requestFocus() }
                 SearchField(
                     queryState = searchState.queryState,
+                    hint = stringResource(R.string.search_article),
                     onSubmit = {
                         if (searchState.query.isNotBlank()) {
                             onSearch(searchState.query)
                             searchState.cancelSearch()
                         }
                     },
+                    modifier = Modifier.focusRequester(focusRequester),
                 )
             } else {
                 TopAppBarTitle(title)
@@ -198,38 +193,4 @@ fun rememberArticlesListSearchState(
     query: String = "",
 ): ArticlesListSearchState = rememberSaveable(saver = ArticlesListSearchState.Saver) {
     ArticlesListSearchState(isSearching = isSearching, query = query)
-}
-
-@Composable
-private fun SearchField(
-    queryState: TextFieldState,
-    onSubmit: () -> Unit,
-) {
-    val focusRequester = remember { FocusRequester() }
-    LaunchedEffect(focusRequester) { focusRequester.requestFocus() }
-    // The former SearchView used colorPrimary for the text and the hint
-    val textColor = colorResource(R.color.primary)
-    BasicTextField(
-        state = queryState,
-        modifier = Modifier
-            .fillMaxWidth()
-            .focusRequester(focusRequester),
-        textStyle = MaterialTheme.typography.body1.copy(color = textColor),
-        lineLimits = TextFieldLineLimits.SingleLine,
-        cursorBrush = SolidColor(textColor),
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        onKeyboardAction = { onSubmit() },
-        decorator = TextFieldDecorator { innerTextField ->
-            Box {
-                if (queryState.text.isEmpty()) {
-                    Text(
-                        text = stringResource(R.string.search_article),
-                        style = MaterialTheme.typography.body1,
-                        color = textColor.copy(alpha = ContentAlpha.medium),
-                    )
-                }
-                innerTextField()
-            }
-        },
-    )
 }

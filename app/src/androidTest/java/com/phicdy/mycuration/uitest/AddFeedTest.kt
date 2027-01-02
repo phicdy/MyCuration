@@ -66,7 +66,7 @@ class AddFeedTest : UiTest() {
         // Show edit text for URL if needed
         val searchButton = device.wait(
             Until.findObject(
-                By.res(BuildConfig.APPLICATION_ID, "search_button")
+                By.desc("サイトまたはURLを入力")
             ), 5000
         )
         searchButton?.click()
@@ -74,7 +74,7 @@ class AddFeedTest : UiTest() {
         // Open RSS URL
         val urlEditText = device.wait(
             Until.findObject(
-                By.res(BuildConfig.APPLICATION_ID, "search_src_text")
+                By.clazz("android.widget.EditText")
             ), 5000
         )
         assertNotNull("URL edit text was not found", urlEditText)
@@ -112,7 +112,7 @@ class AddFeedTest : UiTest() {
         // Show edit text for URL if needed
         val searchButton = device.wait(
             Until.findObject(
-                By.res(BuildConfig.APPLICATION_ID, "search_button")
+                By.desc("サイトまたはURLを入力")
             ), 5000
         )
         searchButton?.click()
@@ -120,7 +120,7 @@ class AddFeedTest : UiTest() {
         // Open invalid RSS URL
         val urlEditText = device.wait(
             Until.findObject(
-                By.res(BuildConfig.APPLICATION_ID, "search_src_text")
+                By.clazz("android.widget.EditText")
             ), 5000
         )
         assertNotNull("URL edit text was not found", urlEditText)
@@ -150,7 +150,7 @@ class AddFeedTest : UiTest() {
         // Open invalid RSS URL
         var fab = device.wait(
             Until.findObject(
-                By.res(BuildConfig.APPLICATION_ID, "fab")
+                By.desc("RSS登録")
             ), 5000
         )
         assertNotNull("Fab was not found")
@@ -159,7 +159,7 @@ class AddFeedTest : UiTest() {
         // Fab still exists
         fab = device.wait(
             Until.findObject(
-                By.res(BuildConfig.APPLICATION_ID, "fab")
+                By.desc("RSS登録")
             ), 5000
         )
         assertNotNull(fab)
