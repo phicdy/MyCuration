@@ -4,6 +4,7 @@ import javax.inject.Inject
 
 plugins {
     id("com.android.library")
+    alias(libs.plugins.compose.compiler)
     alias(libs.plugins.google.ksp)
     id("dagger.hilt.android.plugin")
 }
@@ -48,6 +49,7 @@ android {
     }
     buildFeatures {
         buildConfig = true
+        compose = true
     }
     namespace = "com.phicdy.mycuration.setting"
 }
@@ -58,7 +60,6 @@ dependencies {
     implementation(project(":feature_util"))
     implementation(project(":repository"))
     implementation(project(":resource"))
-    implementation(project(":util"))
     implementation(project(":tracker"))
 
     implementation(libs.coroutines.core)
@@ -66,8 +67,7 @@ dependencies {
 
     implementation(libs.appcompat)
     implementation(libs.core)
-    implementation(libs.preference)
-    implementation(libs.material)
+    implementation(libs.bundles.lifecycle)
 
     implementation(libs.dagger.hilt)
     ksp(libs.dagger.hilt.compiler)
