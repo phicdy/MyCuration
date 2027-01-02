@@ -8,6 +8,8 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 buildscript {
     repositories {
         google()
+        // See settings.gradle.kts
+        maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }
         mavenCentral()
         maven { url = uri("https://www.jetbrains.com/intellij-repository/releases") }
         maven { url = uri("https://jetbrains.bintray.com/intellij-third-party-dependencies") }
@@ -35,6 +37,8 @@ plugins {
 allprojects {
     repositories {
         google()
+        // See settings.gradle.kts
+        maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }
         mavenCentral()
         maven {
             url = uri("https://jitpack.io")
