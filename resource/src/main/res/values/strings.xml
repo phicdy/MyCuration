@@ -101,23 +101,6 @@
     <string name="import_db_fail">データベースのインポートに失敗</string>
     <string name="add_test_rss">テストRSS挿入</string>
     <string name="delete_all_articles">記事全削除</string>
-    <string name="key_update_interval">keyUpdateInterval</string>
-    <string name="key_launch_tab">keyLaunchTab</string>
-    <string name="key_theme">keyTheme</string>
-    <string name="key_article_sort">keyArticleSort</string>
-    <string name="key_auto_update_in_main_ui">keyAutoUpdateInMainUi</string>
-    <string name="key_internal_browser">keyInternalBrowser</string>
-    <string name="key_external_browser_adjacent">keyExternalBrowserAdjacent</string>
-    <string name="key_all_read_behavior">keyAllReadBehavior</string>
-    <string name="key_swipe_direction">keySwipeDirection</string>
-    <string name="key_license">keyLicense</string>
-    <string name="key_import_db">keyImportDb</string>
-    <string name="key_export_db">keyExportDb</string>
-    <string name="key_add_rss">keyAddRss</string>
-    <string name="key_delete_all_articles">keyDeleteAllArticles</string>
-    <string name="key_review">keyReview</string>
-    <string name="key_app_version">keyAppVersion</string>
-    <string name="key_git_last_commit">keyGitLastCommit</string>
 
     <string name="all_read">全て既読にする</string>
     <string name="no_article">未読の記事がありません</string>

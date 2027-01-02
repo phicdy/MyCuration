@@ -1,18 +1,19 @@
 package com.phicdy.mycuration.uitest
 
 import android.webkit.WebView
-import android.widget.LinearLayout
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
-import androidx.test.uiautomator.Direction
-import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
-import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import com.phicdy.mycuration.BuildConfig
 import com.phicdy.mycuration.top.TopActivity
@@ -55,24 +56,7 @@ class SettingTest : UiTest() {
 
         TopActivityControl.goToSetting()
 
-        // Enable internal browser
-        val settingsList = device.findObject(By.clazz(androidx.recyclerview.widget.RecyclerView::class.java))
-        val settings = settingsList.findObjects(By.clazz(LinearLayout::class.java).depth(1))
-        for (setting in settings) {
-            val text = setting.findObject(By.res("android:id/title"))
-            if (text.text == "内蔵ブラウザで開く") {
-                var browserSwitch: UiObject2? = setting.findObject(
-                    By.res("android:id/switch_widget"))
-                if (browserSwitch == null)
-                    browserSwitch = setting.findObject(
-                        By.res("android:id/switchWidget"))
-                if (browserSwitch != null && !browserSwitch.isChecked) {
-                    browserSwitch.click()
-                    Thread.sleep(3000)
-                }
-                break
-            }
-        }
+        setInternalBrowser(true)
         device.pressBack()
 
         clickYahoo()
@@ -92,29 +76,7 @@ class SettingTest : UiTest() {
 
         TopActivityControl.goToSetting()
 
-        // Disable internal browser
-        val settingsList = device.findObject(By.clazz(androidx.recyclerview.widget.RecyclerView::class.java))
-        val settings = try {
-            settingsList.wait(Until.findObjects(By.clazz(LinearLayout::class.java).depth(1)), 5000)
-        } catch (e: StaleObjectException) {
-            settingsList.findObjects(By.clazz(LinearLayout::class.java).depth(1))
-        }
-
-        for (setting in settings) {
-            val text = setting.findObject(By.res("android:id/title"))
-            if (text.text == "内蔵ブラウザで開く") {
-                var browserSwitch: UiObject2? = setting.findObject(
-                    By.res("android:id/switch_widget"))
-                if (browserSwitch == null)
-                    browserSwitch = setting.findObject(
-                        By.res("android:id/switchWidget"))
-                if (browserSwitch != null && browserSwitch.isChecked) {
-                    browserSwitch.click()
-                    Thread.sleep(3000)
-                }
-                break
-            }
-        }
+        setInternalBrowser(false)
         device.pressBack()
 
         clickYahoo()
@@ -133,26 +95,7 @@ class SettingTest : UiTest() {
 
         TopActivityControl.goToSetting()
 
-        // Enable option to go back to top
-        val settingsList = device.findObject(By.clazz(androidx.recyclerview.widget.RecyclerView::class.java))
-        val settings = settingsList.findObjects(By.clazz(LinearLayout::class.java).depth(1))
-        for (setting in settings) {
-            val text = setting.findObject(By.res("android:id/title"))
-            if (text.text == "全ての記事を既読にした時の動作") {
-                val summary = setting.findObject(By.res("android:id/summary"))
-                if (summary.text == "RSS一覧に戻らない") {
-                    setting.clickAndWait(Until.newWindow(), 5000)
-                    val check = device.findObject(
-                        By.res("android:id/text1").text("RSS一覧に戻る")
-                    )
-                    check.click()
-                    Thread.sleep(3000)
-                }
-                break
-            }
-        }
-        Thread.sleep(2000)
-
+        setAllReadBehavior("RSS一覧に戻る")
         device.pressBack()
 
         clickYahoo()
@@ -182,24 +125,7 @@ class SettingTest : UiTest() {
 
         TopActivityControl.goToSetting()
 
-        // Disable option to go back to top
-        val settingsList = device.findObject(By.clazz(androidx.recyclerview.widget.RecyclerView::class.java))
-        val settings = settingsList.findObjects(By.clazz(LinearLayout::class.java).depth(1))
-        for (setting in settings) {
-            val text = setting.findObject(By.res("android:id/title"))
-            if (text.text == "全ての記事を既読にした時の動作") {
-                val summary = setting.findObject(By.res("android:id/summary"))
-                if (summary.text == "RSS一覧に戻る") {
-                    setting.clickAndWait(Until.newWindow(), 5000)
-                    val check = device.findObject(
-                        By.res("android:id/text1").text("RSS一覧に戻らない")
-                    )
-                    check.click()
-                    Thread.sleep(3000)
-                }
-                break
-            }
-        }
+        setAllReadBehavior("RSS一覧に戻らない")
         device.pressBack()
         clickYahoo()
 
@@ -222,20 +148,21 @@ class SettingTest : UiTest() {
 
         TopActivityControl.goToSetting()
 
-        // Click license info
-        val settingsList = device.findObject(By.clazz(androidx.recyclerview.widget.RecyclerView::class.java))
-        settingsList.scroll(Direction.DOWN, 10f)
-        val settings = settingsList.findObjects(By.clazz(LinearLayout::class.java).depth(1))
-        for (setting in settings) {
-            val text = setting.findObject(By.res("android:id/title"))
-            if (text.text == "ライセンス情報") {
-                setting.click()
-                break
-            }
-        }
+        activityTestRule.onNodeWithText("ライセンス情報").performScrollTo().performClick()
 
         val webview = device.wait(Until.findObject(By.clazz(WebView::class.java)), 5000)
         assertNotNull(webview)
+    }
+
+    private fun setInternalBrowser(isEnabled: Boolean) {
+        val browserSwitch = activityTestRule.onNodeWithText("内蔵ブラウザで開く").performScrollTo()
+        val state = browserSwitch.fetchSemanticsNode().config[SemanticsProperties.ToggleableState]
+        if (state != ToggleableState(isEnabled)) browserSwitch.performClick()
+    }
+
+    private fun setAllReadBehavior(label: String) {
+        activityTestRule.onNodeWithText("全ての記事を既読にした時の動作").performScrollTo().performClick()
+        activityTestRule.onNode(hasText(label) and isSelectable()).performClick()
     }
 
     private fun addYahoo() {

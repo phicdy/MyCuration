@@ -159,7 +159,6 @@ dependencies {
     implementation(libs.work)
     implementation(libs.material)
     implementation(libs.core.splashscreen)
-    implementation(libs.preference)
 
     implementation(libs.coroutines.core)
     implementation(libs.coroutines.android)
